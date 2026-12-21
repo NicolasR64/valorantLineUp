@@ -1,0 +1,35 @@
+.filtres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // Tablette en paysage
+  @media (min-width: 700px) and (orientation: landscape), (min-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  // PC
+  @media (min-width: 1200px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  // Sova : liste de line-ups, une par ligne
+  &.lineups {
+    grid-template-columns: 1fr;
+  }
+}
+
+.etat {
+  color: var(--text-muted);
+  text-align: center;
+}

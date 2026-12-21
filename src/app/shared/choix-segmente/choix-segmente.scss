@@ -1,0 +1,25 @@
+.groupe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button {
+  flex: 1 1 0;
+  min-width: 5rem;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.actif {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+}

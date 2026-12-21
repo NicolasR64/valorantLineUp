@@ -1,0 +1,10 @@
+<main class="page">
+  <h1>Line-ups Valorant</h1>
+  <ul class="agents">
+    @for (agent of agents; track agent.id) {
+      <li>
+        <a class="agent" [routerLink]="['/', agent.id]">{{ agent.nom }}</a>
+      </li>
+    }
+  </ul>
+</main>

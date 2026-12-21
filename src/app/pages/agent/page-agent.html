@@ -1,0 +1,48 @@
+<main class="page">
+  <header class="entete">
+    <a class="retour" routerLink="/" aria-label="Retour à l'accueil">←</a>
+    <h1>{{ info().nom }}</h1>
+  </header>
+
+  <section class="filtres">
+    @if (optionsMap.length > 1) {
+      <app-choix-segmente
+        libelle="Map"
+        [options]="optionsMap"
+        [valeur]="map()"
+        (choix)="choisirMap($event)"
+      />
+    }
+    <app-choix-segmente
+      libelle="Side"
+      [options]="optionsSide"
+      [valeur]="side()"
+      (choix)="choisirSide($event)"
+    />
+    @if (info().vue === 'setups') {
+      <app-choix-segmente
+        libelle="Site"
+        [options]="optionsSite()"
+        [valeur]="siteActif() ?? ''"
+        (choix)="choisirSite($event)"
+      />
+    }
+  </section>
+
+  @if (fiches.isLoading()) {
+    <p class="etat">Chargement…</p>
+  } @else if (fiches.error()) {
+    <p class="etat">Impossible de charger les fiches.</p>
+  } @else {
+    @let liste = fiches.value() ?? [];
+    @if (liste.length === 0) {
+      <p class="etat">Aucune fiche pour ce filtre.</p>
+    } @else {
+      <ul class="grille" [class.lineups]="info().vue === 'lineups'">
+        @for (fiche of liste; track fiche.id) {
+          <li><app-carte-fiche [fiche]="fiche" /></li>
+        }
+      </ul>
+    }
+  }
+</main>

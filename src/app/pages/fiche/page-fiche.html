@@ -1,0 +1,41 @@
+<main class="page">
+  @if (fiche.isLoading()) {
+    <p class="etat">Chargement…</p>
+  } @else if (fiche.value(); as f) {
+    @let d = details()!;
+    <header class="entete">
+      <a class="retour" [routerLink]="d.retour" aria-label="Retour à la liste">←</a>
+      <h1>{{ f.titre }}</h1>
+    </header>
+    <p class="meta">
+      {{ d.agent }} · {{ d.map }} · {{ d.side }}
+      @if (f.site) {
+        · Site {{ f.site }}
+      }
+    </p>
+
+    <app-lecteur-video [lien]="f.videoUrl" />
+
+    <section>
+      <h2>Utilitaires</h2>
+      <ul class="utilitaires">
+        @for (u of f.utilitaires; track $index) {
+          <li>{{ libelles[u.type] }}</li>
+        }
+      </ul>
+    </section>
+
+    @if (f.notes) {
+      <section>
+        <h2>Notes</h2>
+        <p class="notes">{{ f.notes }}</p>
+      </section>
+    }
+  } @else {
+    <header class="entete">
+      <a class="retour" routerLink="/" aria-label="Retour à l'accueil">←</a>
+      <h1>Fiche introuvable</h1>
+    </header>
+    <p class="etat">Cette fiche n'existe pas ou a été supprimée.</p>
+  }
+</main>
