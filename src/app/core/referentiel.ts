@@ -33,7 +33,13 @@ const ABC: readonly Site[] = ['A', 'B', 'C', 'Mid'];
 export const MAPS: readonly InfoMap[] = [
   { id: 'abyss', nom: 'Abyss', sites: AB },
   { id: 'ascent', nom: 'Ascent', sites: AB },
-  { id: 'bind', nom: 'Bind', sites: AB },
+  {
+    id: 'bind',
+    nom: 'Bind',
+    sites: AB,
+    illustration: 'maps/Loading_Screen_Bind.webp',
+    minimap: 'maps/Bind_minimap.webp',
+  },
   { id: 'breeze', nom: 'Breeze', sites: AB },
   { id: 'corrode', nom: 'Corrode', sites: AB, minimap: 'maps/corrode-minimap-provisoire.svg' },
   { id: 'fracture', nom: 'Fracture', sites: AB },

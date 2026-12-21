@@ -37,3 +37,17 @@ describe('Accueil', () => {
     expect(el.textContent).toContain('Aucune line-up Cypher');
   });
 });
+
+describe('Accueil illustrations', () => {
+  it('uses the map own illustration when it has one', async () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Accueil);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const bind = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a.map')].find(
+      (c) => c.querySelector('.nom')?.textContent === 'Bind',
+    )!;
+    expect(bind.querySelector('img')?.getAttribute('src')).toBe('maps/Loading_Screen_Bind.webp');
+  });
+});
