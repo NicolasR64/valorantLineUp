@@ -1,14 +1,39 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Preferences } from '../../core/preferences';
+import { MAPS } from '../../core/referentiel';
 import { Accueil } from './accueil';
 
 describe('Accueil', () => {
-  it('shows one tile per agent', () => {
+  beforeEach(() => localStorage.clear());
+
+  async function afficher() {
     TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Accueil);
+    await fixture.whenStable();
     fixture.detectChanges();
-    const tuiles = (fixture.nativeElement as HTMLElement).querySelectorAll('a.agent');
-    expect([...tuiles].map((t) => t.textContent?.trim())).toEqual(['Sova', 'Cypher', 'Sage']);
-    expect(tuiles[1].getAttribute('href')).toBe('/cypher');
+    return fixture;
+  }
+
+  it('shows one card per map, with an illustration and a link', async () => {
+    const el = (await afficher()).nativeElement as HTMLElement;
+    const cards = el.querySelectorAll('a.map');
+    expect(cards.length).toBe(MAPS.length);
+    const corrode = [...cards].find((c) => c.querySelector('.nom')?.textContent === 'Corrode')!;
+    expect(corrode.getAttribute('href')).toBe('/map/corrode');
+    expect(corrode.querySelector('img')?.getAttribute('src')).toBe(
+      'maps/illustration-provisoire.svg',
+    );
+    expect(corrode.querySelector('.compte')?.textContent?.trim()).toBe('3 line-ups Sova');
+  });
+
+  it('updates the counts when the agent changes', async () => {
+    const fixture = await afficher();
+    TestBed.inject(Preferences).choisirAgent('cypher');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('3 line-ups Cypher');
+    expect(el.textContent).toContain('Aucune line-up Cypher');
   });
 });

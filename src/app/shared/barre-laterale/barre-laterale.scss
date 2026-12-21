@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.barre {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem;
+}
+
+.marque {
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+select {
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+// Écran étroit (tablette en portrait étroit, téléphone) : la barre passe en haut.
+@media (max-width: 699px) {
+  .barre {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .champ {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

@@ -1,0 +1,27 @@
+<dialog #dialog aria-labelledby="titre-fiche" (close)="fermer.emit()" (click)="clicFond($event)">
+  @if (fiche(); as f) {
+    <div class="contenu">
+      <header>
+        <div>
+          <h2 id="titre-fiche">{{ f.titre }}</h2>
+          <p class="meta">{{ meta() }}</p>
+        </div>
+        <button type="button" class="fermer" aria-label="Fermer" (click)="fermerDialog()">✕</button>
+      </header>
+
+      <app-lecteur-video [lien]="f.videoUrl" />
+
+      <h3>Utilitaires</h3>
+      <ul class="utilitaires">
+        @for (u of f.utilitaires; track $index) {
+          <li>{{ libelles[u.type] }}</li>
+        }
+      </ul>
+
+      @if (f.notes) {
+        <h3>Notes</h3>
+        <p class="notes">{{ f.notes }}</p>
+      }
+    </div>
+  }
+</dialog>

@@ -1,0 +1,47 @@
+<div class="minimap">
+  <img #img [src]="image()" [alt]="'Minimap de ' + nomMap()" (load)="surChargement(img)" />
+  <svg [attr.viewBox]="'0 0 100 ' + hauteur()" aria-label="Line-ups sur la minimap">
+    <defs>
+      <marker
+        id="fleche"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto-start-reverse"
+      >
+        <path d="M0 0 L10 5 L0 10 z" class="pointe" />
+      </marker>
+    </defs>
+    @for (t of traces(); track t.id) {
+      <g
+        class="trace"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="t.titre"
+        (click)="ouvrir.emit(t.id)"
+        (keydown.enter)="ouvrir.emit(t.id)"
+        (keydown.space)="ouvrir.emit(t.id); $event.preventDefault()"
+      >
+        <title>{{ t.titre }}</title>
+        @for (s of t.segments; track $index) {
+          <!-- Zone de tap élargie, invisible -->
+          <line class="zone" [attr.x1]="s.x1" [attr.y1]="s.y1" [attr.x2]="s.x2" [attr.y2]="s.y2" />
+          <line
+            [attr.class]="'trait ' + s.type"
+            [attr.x1]="s.x1"
+            [attr.y1]="s.y1"
+            [attr.x2]="s.x2"
+            [attr.y2]="s.y2"
+            [attr.marker-end]="s.fleche ? 'url(#fleche)' : null"
+          />
+        }
+        @for (m of t.marques; track $index) {
+          <circle class="zone" [attr.cx]="m.x" [attr.cy]="m.y" r="4" />
+          <circle [attr.class]="'point ' + m.type" [attr.cx]="m.x" [attr.cy]="m.y" r="1.6" />
+        }
+      </g>
+    }
+  </svg>
+</div>

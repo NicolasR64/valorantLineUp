@@ -3,7 +3,7 @@ import { Agent, MapId, Side, Site, TypeUtilitaire } from './models';
 export interface InfoAgent {
   id: Agent;
   nom: string;
-  /** Sova : liste de line-ups ; Cypher et Sage : setups filtrables par site. */
+  /** Sova : line-ups ; Cypher et Sage : setups, filtrables par site. */
   vue: 'lineups' | 'setups';
 }
 
@@ -11,7 +11,14 @@ export interface InfoMap {
   id: MapId;
   nom: string;
   sites: readonly Site[];
+  /** Image de la card d'accueil ; à défaut, ILLUSTRATION_PAR_DEFAUT. */
+  illustration?: string;
+  /** Minimap sur laquelle on place les line-ups ; absente tant qu'elle n'est pas fournie. */
+  minimap?: string;
 }
+
+/** Image provisoire utilisée par toutes les maps qui n'ont pas encore la leur. */
+export const ILLUSTRATION_PAR_DEFAUT = 'maps/illustration-provisoire.svg';
 
 export const AGENTS: readonly InfoAgent[] = [
   { id: 'sova', nom: 'Sova', vue: 'lineups' },
@@ -19,8 +26,24 @@ export const AGENTS: readonly InfoAgent[] = [
   { id: 'sage', nom: 'Sage', vue: 'setups' },
 ];
 
+const AB: readonly Site[] = ['A', 'B', 'Mid'];
+const ABC: readonly Site[] = ['A', 'B', 'C', 'Mid'];
+
+/** Maps du jeu avec sites (source : valorant-api.com, 21/12/2026), par ordre alphabétique. */
 export const MAPS: readonly InfoMap[] = [
-  { id: 'corrode', nom: 'Corrode', sites: ['A', 'B', 'Mid'] },
+  { id: 'abyss', nom: 'Abyss', sites: AB },
+  { id: 'ascent', nom: 'Ascent', sites: AB },
+  { id: 'bind', nom: 'Bind', sites: AB },
+  { id: 'breeze', nom: 'Breeze', sites: AB },
+  { id: 'corrode', nom: 'Corrode', sites: AB, minimap: 'maps/corrode-minimap-provisoire.svg' },
+  { id: 'fracture', nom: 'Fracture', sites: AB },
+  { id: 'haven', nom: 'Haven', sites: ABC },
+  { id: 'icebox', nom: 'Icebox', sites: AB },
+  { id: 'lotus', nom: 'Lotus', sites: ABC },
+  { id: 'pearl', nom: 'Pearl', sites: AB },
+  { id: 'split', nom: 'Split', sites: AB },
+  { id: 'summit', nom: 'Summit', sites: AB },
+  { id: 'sunset', nom: 'Sunset', sites: AB },
 ];
 
 export const SIDES: readonly { id: Side; nom: string }[] = [

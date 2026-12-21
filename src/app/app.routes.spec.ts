@@ -16,33 +16,32 @@ describe('routes', () => {
     router = TestBed.inject(Router);
   });
 
-  it('redirects /sage to the default filters', async () => {
-    await harness.navigateByUrl('/sage');
-    expect(router.url).toBe('/sage/corrode/attaque');
-  });
-
-  it('redirects /sage to the last remembered side', async () => {
-    await harness.navigateByUrl('/sage/corrode/defense');
-    await harness.navigateByUrl('/');
-    await harness.navigateByUrl('/sage');
-    expect(router.url).toBe('/sage/corrode/defense');
-  });
-
-  it('sends an unknown agent back home', async () => {
-    await harness.navigateByUrl('/inconnu/corrode/attaque');
-    expect(router.url).toBe('/');
-    expect(harness.routeNativeElement?.textContent).toContain('Line-ups Valorant');
-  });
-
-  it('sends /inconnu back home', async () => {
-    await harness.navigateByUrl('/inconnu');
-    expect(router.url).toBe('/');
-  });
-
-  it('opens a fiche', async () => {
-    await harness.navigateByUrl('/fiche/corrode-sage-mur-b');
+  const afficher = async (url: string) => {
+    await harness.navigateByUrl(url);
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Mur B main');
+    return harness.routeNativeElement!;
+  };
+
+  it('shows the map cards on the home page', async () => {
+    const el = await afficher('/');
+    expect(el.querySelector('h1')?.textContent).toBe('Maps');
+  });
+
+  it('opens a map page', async () => {
+    const el = await afficher('/map/corrode');
+    expect(el.querySelector('h1')?.textContent).toContain('Corrode');
+  });
+
+  it('opens the modal from ?fiche=', async () => {
+    const el = await afficher('/map/corrode?fiche=corrode-sova-recon-a-main');
+    expect(el.querySelector('dialog')!.open).toBe(true);
+  });
+
+  it('sends an unknown map or URL back home', async () => {
+    await afficher('/map/inconnue');
+    expect(router.url).toBe('/');
+    await afficher('/sova/corrode/attaque');
+    expect(router.url).toBe('/');
   });
 });

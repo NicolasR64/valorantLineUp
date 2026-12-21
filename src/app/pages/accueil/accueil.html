@@ -1,9 +1,22 @@
 <main class="page">
-  <h1>Line-ups Valorant</h1>
-  <ul class="agents">
-    @for (agent of agents; track agent.id) {
+  <h1>Maps</h1>
+  <ul class="maps">
+    @for (map of maps; track map.id) {
+      @let nombre = comptes.value()?.[map.id] ?? 0;
       <li>
-        <a class="agent" [routerLink]="['/', agent.id]">{{ agent.nom }}</a>
+        <a class="map" [routerLink]="['/map', map.id]">
+          <img [src]="map.illustration ?? illustrationParDefaut" alt="" loading="lazy" />
+          <span class="legende">
+            <span class="nom">{{ map.nom }}</span>
+            <span class="compte">
+              @if (nombre > 0) {
+                {{ nombre }} line-up{{ nombre > 1 ? 's' : '' }} {{ nomAgent() }}
+              } @else {
+                Aucune line-up {{ nomAgent() }}
+              }
+            </span>
+          </span>
+        </a>
       </li>
     }
   </ul>

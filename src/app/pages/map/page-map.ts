@@ -1,0 +1,86 @@
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { FichesService } from '../../core/fiches.service';
+import { MapId, Site } from '../../core/models';
+import { Preferences } from '../../core/preferences';
+import { SIDES, estSide, estSite, infoAgent, infoMap } from '../../core/referentiel';
+import { CarteFiche } from '../../shared/carte-fiche/carte-fiche';
+import { ChoixSegmente, OptionChoix } from '../../shared/choix-segmente/choix-segmente';
+import { Minimap } from '../../shared/minimap/minimap';
+import { ModaleFiche } from '../../shared/modale-fiche/modale-fiche';
+
+@Component({
+  selector: 'app-page-map',
+  imports: [RouterLink, ChoixSegmente, CarteFiche, Minimap, ModaleFiche],
+  templateUrl: './page-map.html',
+  styleUrl: './page-map.scss',
+})
+export class PageMap {
+  /** Paramètre de route, déjà validé par mapValide. */
+  readonly map = input.required<MapId>();
+  /** Paramètre de requête ?fiche=<id> : la fiche ouverte en modale. */
+  readonly fiche = input<string>();
+
+  private readonly router = inject(Router);
+  private readonly fichesService = inject(FichesService);
+  protected readonly preferences = inject(Preferences);
+
+  protected readonly info = computed(() => infoMap(this.map()));
+  protected readonly agent = computed(() => infoAgent(this.preferences.agent()));
+  protected readonly optionsSide: OptionChoix[] = SIDES.map((s) => ({
+    valeur: s.id,
+    libelle: s.nom,
+  }));
+  protected readonly optionsSite = computed<OptionChoix[]>(() => [
+    { valeur: '', libelle: 'Tous' },
+    ...this.info().sites.map((s) => ({ valeur: s, libelle: s })),
+  ]);
+
+  /** Filtre de site, pour les setups (Cypher, Sage) uniquement. */
+  private readonly site = signal<Site | undefined>(undefined);
+  protected readonly siteActif = computed(() => {
+    const site = this.site();
+    return this.agent().vue === 'setups' && site && this.info().sites.includes(site)
+      ? site
+      : undefined;
+  });
+
+  protected readonly fiches = resource({
+    params: () => ({
+      agent: this.preferences.agent(),
+      map: this.map(),
+      side: this.preferences.side(),
+      site: this.siteActif(),
+    }),
+    loader: ({ params }) => this.fichesService.list(params),
+  });
+
+  protected readonly ficheOuverte = resource({
+    params: () => this.fiche() || undefined,
+    loader: ({ params }) => this.fichesService.get(params),
+  });
+
+  constructor() {
+    // Changer de map remet le filtre de site à « Tous ».
+    effect(() => {
+      this.map();
+      this.site.set(undefined);
+    });
+  }
+
+  protected choisirSide(side: string): void {
+    if (estSide(side)) this.preferences.choisirSide(side);
+  }
+
+  protected choisirSite(site: string): void {
+    this.site.set(estSite(site) ? site : undefined);
+  }
+
+  protected ouvrir(id: string): void {
+    void this.router.navigate(['/map', this.map()], { queryParams: { fiche: id } });
+  }
+
+  protected fermer(): void {
+    if (this.fiche()) void this.router.navigate(['/map', this.map()]);
+  }
+}

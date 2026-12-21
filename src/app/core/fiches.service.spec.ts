@@ -30,3 +30,11 @@ describe('FichesService', () => {
     expect(await service.get('inconnu')).toBeUndefined();
   });
 });
+
+describe('FichesService.compterParMap', () => {
+  it('counts the fiches of an agent per map', async () => {
+    const service = TestBed.inject(FichesService);
+    expect(await service.compterParMap('sova')).toEqual({ corrode: 3 });
+    expect(await service.compterParMap('sage')).toEqual({ corrode: 2 });
+  });
+});
