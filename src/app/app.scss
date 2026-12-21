@@ -1,0 +1,32 @@
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.agents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
