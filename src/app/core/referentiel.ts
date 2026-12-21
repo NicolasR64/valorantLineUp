@@ -77,3 +77,13 @@ export const estSite = (v: unknown): v is Site =>
 export const infoAgent = (id: Agent): InfoAgent => AGENTS.find((a) => a.id === id)!;
 export const infoMap = (id: MapId): InfoMap => MAPS.find((m) => m.id === id)!;
 export const nomSide = (id: Side): string => SIDES.find((s) => s.id === id)!.nom;
+
+/** Utilitaires proposés dans le formulaire pour chaque agent. */
+export const UTILITAIRES_PAR_AGENT: Readonly<Record<Agent, readonly TypeUtilitaire[]>> = {
+  sova: ['recon', 'shock'],
+  cypher: ['trap', 'cam', 'cage'],
+  sage: ['mur', 'slow'],
+};
+
+/** Utilitaires placés avec deux points (départ puis arrivée, ou les deux ancrages). */
+export const A_DEUX_POINTS: readonly TypeUtilitaire[] = ['recon', 'shock', 'trap', 'mur'];

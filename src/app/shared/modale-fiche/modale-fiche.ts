@@ -1,3 +1,4 @@
+import { fermerDialog, ouvrirDialog } from '../dialog';
 import { Component, ElementRef, computed, effect, input, output, viewChild } from '@angular/core';
 import { Fiche } from '../../core/models';
 import { LIBELLES_UTILITAIRES, infoAgent, infoMap, nomSide } from '../../core/referentiel';
@@ -13,6 +14,10 @@ import { LecteurVideo } from '../lecteur-video/lecteur-video';
 export class ModaleFiche {
   readonly fiche = input<Fiche>();
   readonly fermer = output<void>();
+  /** Affiche les boutons Modifier et Supprimer (utilisateur connecté). */
+  readonly modifiable = input(false);
+  readonly modifier = output<Fiche>();
+  readonly supprimer = output<Fiche>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly libelles = LIBELLES_UTILITAIRES;
@@ -29,18 +34,15 @@ export class ModaleFiche {
     effect(() => {
       const d = this.dialog().nativeElement;
       if (this.fiche() && !d.open) {
-        if (typeof d.showModal === 'function') d.showModal();
-        else d.setAttribute('open', '');
-      } else if (!this.fiche() && d.open) {
-        d.close();
+        ouvrirDialog(d);
+      } else if (!this.fiche()) {
+        fermerDialog(d);
       }
     });
   }
 
   protected fermerDialog(): void {
-    const d = this.dialog().nativeElement;
-    if (typeof d.close === 'function' && d.open) d.close();
-    else this.fermer.emit();
+    fermerDialog(this.dialog().nativeElement);
   }
 
   /** Un clic directement sur l'élément <dialog> est un clic sur le fond. */

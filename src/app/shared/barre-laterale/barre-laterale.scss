@@ -1,11 +1,14 @@
 :host {
   display: block;
+  height: 100%;
 }
 
 .barre {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  box-sizing: border-box;
+  height: 100%;
   padding: 1.25rem 1rem;
 }
 
@@ -40,6 +43,34 @@ select {
   font-weight: 600;
 }
 
+.compte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+
+  button {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.connecte {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+
+  &::before {
+    content: '● ';
+    color: #4ade80;
+  }
+}
+
 // Écran étroit (tablette en portrait étroit, téléphone) : la barre passe en haut.
 @media (max-width: 699px) {
   .barre {
@@ -54,5 +85,15 @@ select {
     flex-direction: row;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .compte {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 0;
+  }
+
+  .connecte {
+    display: none;
   }
 }

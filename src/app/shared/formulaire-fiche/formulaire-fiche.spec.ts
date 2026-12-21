@@ -1,0 +1,145 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FichesService } from '../../core/fiches.service';
+import { Fiche } from '../../core/models';
+import { FichesEnMemoire, fournirFakes } from '../../testing/fakes';
+import { EditionFiche, FormulaireFiche } from './formulaire-fiche';
+
+let fixture: ComponentFixture<FormulaireFiche>;
+let el: HTMLElement;
+let fiches: FichesEnMemoire;
+let enregistrees: Fiche[];
+
+async function ouvrir(edition: EditionFiche) {
+  TestBed.configureTestingModule({
+    imports: [FormulaireFiche],
+    providers: fournirFakes({ connecte: true }),
+  });
+  fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
+  fixture = TestBed.createComponent(FormulaireFiche);
+  enregistrees = [];
+  fixture.componentInstance.enregistree.subscribe((f) => enregistrees.push(f));
+  fixture.componentRef.setInput('edition', edition);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  el = fixture.nativeElement as HTMLElement;
+}
+
+const bouton = (texte: string) =>
+  [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.textContent?.trim() === texte,
+  )!;
+
+function saisir(selecteur: string, valeur: string) {
+  const champ = el.querySelector<HTMLInputElement | HTMLTextAreaElement>(selecteur)!;
+  champ.value = valeur;
+  champ.dispatchEvent(new Event('input'));
+}
+
+/** Tap sur la minimap : la carte fait 200 × 200 px dans ce test. */
+function taper(x: number, y: number) {
+  const svg = el.querySelector('app-minimap svg')!;
+  svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
+  svg.dispatchEvent(new MouseEvent('click', { clientX: x * 200, clientY: y * 200, bubbles: true }));
+  fixture.detectChanges();
+}
+
+async function enregistrer() {
+  el.querySelector('form')!.dispatchEvent(new Event('submit'));
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+const NOUVELLE: EditionFiche = { fiche: { map: 'bind', agent: 'sova', side: 'defense' } };
+
+describe('FormulaireFiche', () => {
+  it('opens pre-filled with the map, agent and side', async () => {
+    await ouvrir(NOUVELLE);
+    expect(el.querySelector('dialog')!.open).toBe(true);
+    expect(el.querySelector('h2')?.textContent).toContain('Nouvelle line-up · Bind');
+    expect(el.querySelector<HTMLSelectElement>('select[formcontrolname="agent"]')!.value).toBe(
+      'sova',
+    );
+    expect(el.querySelector('[aria-label="Side"] .actif')?.textContent?.trim()).toBe('Défense');
+  });
+
+  it('places a Sova dart with two taps, then saves the new fiche', async () => {
+    await ouvrir(NOUVELLE);
+    expect(el.querySelector('.consigne')?.textContent).toContain('point de départ');
+    taper(0.25, 0.5);
+    expect(el.querySelector('.consigne')?.textContent).toContain('point d’arrivée');
+    expect(el.querySelector('circle.attente')).not.toBeNull();
+    taper(0.75, 0.25);
+    expect(el.querySelectorAll('.poses li').length).toBe(1);
+    expect(el.querySelector('line.trait.recon')).not.toBeNull();
+
+    saisir('input[formcontrolname="titre"]', '  Recon B  ');
+    saisir('input[formcontrolname="videoUrl"]', 'https://youtu.be/AbCdEfGhIjK?t=12');
+    await enregistrer();
+
+    expect(enregistrees.length).toBe(1);
+    const creee = fiches.fiches.find((f) => f.id === enregistrees[0].id)!;
+    expect(creee).toMatchObject({
+      agent: 'sova',
+      map: 'bind',
+      side: 'defense',
+      titre: '  Recon B  ',
+      videoUrl: 'https://youtu.be/AbCdEfGhIjK?t=12',
+      utilitaires: [{ type: 'recon', depart: { x: 0.25, y: 0.5 }, arrivee: { x: 0.75, y: 0.25 } }],
+    });
+  });
+
+  it('places single-point utilities with one tap and lets them be removed', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    bouton('Caméra').click();
+    fixture.detectChanges();
+    taper(0.5, 0.5);
+    expect(el.querySelectorAll('.poses li').length).toBe(1);
+    bouton('Retirer').click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.poses li').length).toBe(0);
+  });
+
+  it('refuses to save without title or utility, or with a bad link', async () => {
+    await ouvrir(NOUVELLE);
+    saisir('input[formcontrolname="videoUrl"]', 'https://exemple.com/video');
+    await enregistrer();
+    expect(enregistrees.length).toBe(0);
+    expect(el.textContent).toContain('Le titre est obligatoire');
+    expect(el.textContent).toContain('Place au moins un utilitaire.');
+    expect(el.textContent).toContain("Ce n'est pas un lien YouTube valide.");
+  });
+
+  it('clears placed utilities when the agent changes', async () => {
+    await ouvrir(NOUVELLE);
+    taper(0.1, 0.1);
+    taper(0.2, 0.2);
+    const select = el.querySelector<HTMLSelectElement>('select[formcontrolname="agent"]')!;
+    select.value = 'sage';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.poses li').length).toBe(0);
+    expect(bouton('Mur')).toBeDefined();
+  });
+
+  it('edits an existing fiche', async () => {
+    await ouvrir({
+      id: 'corrode-sage-mur-b',
+      fiche: {
+        agent: 'sage',
+        map: 'corrode',
+        side: 'defense',
+        site: 'B',
+        titre: 'Mur B',
+        utilitaires: [{ type: 'mur', depart: { x: 0.3, y: 0.7 }, arrivee: { x: 0.4, y: 0.7 } }],
+        images: [],
+      },
+    });
+    expect(el.querySelector('h2')?.textContent).toContain('Modifier la line-up');
+    saisir('input[formcontrolname="titre"]', 'Mur B main');
+    await enregistrer();
+    expect(fiches.fiches.find((f) => f.id === 'corrode-sage-mur-b')).toMatchObject({
+      titre: 'Mur B main',
+      site: 'B',
+    });
+  });
+});

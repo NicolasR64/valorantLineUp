@@ -1,0 +1,45 @@
+<dialog #dialog class="petite" aria-labelledby="titre-connexion" (close)="fermer.emit()">
+  <div class="contenu">
+    <header>
+      <h2 id="titre-connexion">Connexion</h2>
+      <button type="button" class="fermer" aria-label="Fermer" (click)="annuler()">✕</button>
+    </header>
+
+    @if (etape() === 'email') {
+      <form class="contenu-form" (ngSubmit)="envoyer()">
+        <label class="champ">
+          <span>E-mail</span>
+          <input name="email" type="email" autocomplete="email" required [(ngModel)]="email" />
+        </label>
+        <footer>
+          <button type="submit" class="principal" [disabled]="envoi() || !email.trim()">
+            {{ envoi() ? 'Envoi…' : 'Recevoir le lien de connexion' }}
+          </button>
+        </footer>
+      </form>
+    } @else {
+      <form class="contenu-form" (ngSubmit)="valider()">
+        <p class="aide">
+          E-mail envoyé à {{ email }}. Clique sur le lien reçu, ou saisis ici le code qu'il contient
+          (pratique dans l'app installée).
+        </p>
+        <label class="champ">
+          <span>Code</span>
+          <input name="code" inputmode="numeric" autocomplete="one-time-code" [(ngModel)]="code" />
+        </label>
+        <footer>
+          <button type="button" class="secondaire" (click)="etape.set('email')">
+            Changer d'e-mail
+          </button>
+          <button type="submit" class="principal" [disabled]="envoi() || !code.trim()">
+            {{ envoi() ? 'Vérification…' : 'Se connecter' }}
+          </button>
+        </footer>
+      </form>
+    }
+
+    @if (erreur(); as e) {
+      <p class="erreur" role="alert">{{ e }}</p>
+    }
+  </div>
+</dialog>

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { FICHES_CORRODE } from '../../data/fiches-corrode';
+import { FICHES_EXEMPLE } from '../../testing/fiches-exemple';
 import { ModaleFiche } from './modale-fiche';
 
 describe('ModaleFiche', () => {
@@ -17,7 +17,7 @@ describe('ModaleFiche', () => {
 
   it('opens with the fiche and its video', () => {
     const fixture = creer();
-    fixture.componentRef.setInput('fiche', FICHES_CORRODE[0]);
+    fixture.componentRef.setInput('fiche', FICHES_EXEMPLE[0]);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('dialog')!.open).toBe(true);
@@ -30,7 +30,7 @@ describe('ModaleFiche', () => {
 
   it('asks to close when the close button is pressed', () => {
     const fixture = creer();
-    fixture.componentRef.setInput('fiche', FICHES_CORRODE[3]);
+    fixture.componentRef.setInput('fiche', FICHES_EXEMPLE[3]);
     fixture.detectChanges();
     let fermee = false;
     fixture.componentInstance.fermer.subscribe(() => (fermee = true));

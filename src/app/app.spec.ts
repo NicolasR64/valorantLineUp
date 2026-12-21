@@ -1,3 +1,4 @@
+import { fournirFakes } from './testing/fakes';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -5,7 +6,10 @@ import { App } from './app';
 describe('App', () => {
   it('shows the side menu with the agent selector and a router outlet', () => {
     localStorage.clear();
-    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([]), ...fournirFakes()],
+    });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;

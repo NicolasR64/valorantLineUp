@@ -42,6 +42,12 @@ export class Minimap {
   readonly fiches = input.required<readonly Fiche[]>();
   readonly ouvrir = output<string>();
 
+  /** Mode édition (formulaire) : un tap sur la carte émet sa position au lieu d'ouvrir une fiche. */
+  readonly edition = input(false);
+  /** Premier point d'un utilitaire à deux points, en attente du second. */
+  readonly enAttente = input<Point>();
+  readonly pointe = output<Point>();
+
   /** Hauteur du repère pour une largeur de 100, mise à jour au chargement de l'image. */
   protected readonly hauteur = signal(100);
   protected readonly libelles = LIBELLES_UTILITAIRES;
@@ -73,6 +79,26 @@ export class Minimap {
       return { id: f.id, titre: f.titre, segments, marques };
     });
   });
+
+  protected readonly attente = computed(() => {
+    const p = this.enAttente();
+    return p ? { x: p.x * 100, y: p.y * this.hauteur() } : null;
+  });
+
+  protected surClic(evenement: MouseEvent, svg: Element): void {
+    if (!this.edition()) return;
+    const cadre = svg.getBoundingClientRect();
+    if (cadre.width === 0 || cadre.height === 0) return;
+    const borne = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+    this.pointe.emit({
+      x: borne((evenement.clientX - cadre.left) / cadre.width),
+      y: borne((evenement.clientY - cadre.top) / cadre.height),
+    });
+  }
+
+  protected ouvrirTrace(id: string): void {
+    if (!this.edition()) this.ouvrir.emit(id);
+  }
 
   protected surChargement(img: HTMLImageElement): void {
     if (img.naturalWidth > 0) this.hauteur.set((img.naturalHeight / img.naturalWidth) * 100);

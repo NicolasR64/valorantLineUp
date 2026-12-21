@@ -1,10 +1,16 @@
+import { FichesService } from '../../core/fiches.service';
+import { Fiche } from '../../core/models';
+import { FichesEnMemoire, fournirFakes } from '../../testing/fakes';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Preferences } from '../../core/preferences';
 import { PageMap } from './page-map';
 
-async function afficher(map = 'corrode', fiche?: string) {
-  TestBed.configureTestingModule({ imports: [PageMap], providers: [provideRouter([])] });
+async function afficher(map = 'corrode', fiche?: string, connecte = false) {
+  TestBed.configureTestingModule({
+    imports: [PageMap],
+    providers: [provideRouter([]), ...fournirFakes({ connecte })],
+  });
   const fixture = TestBed.createComponent(PageMap);
   fixture.componentRef.setInput('map', map);
   if (fiche) fixture.componentRef.setInput('fiche', fiche);
@@ -67,5 +73,52 @@ describe('PageMap', () => {
       .nativeElement as HTMLElement;
     expect(el.querySelector('dialog')!.open).toBe(true);
     expect(el.querySelector('dialog h2')?.textContent).toContain('Shock post-plant B');
+  });
+
+  it('hides the add, edit and delete buttons when signed out', async () => {
+    const el = (await afficher('corrode', 'corrode-sova-shock-b-plant'))
+      .nativeElement as HTMLElement;
+    expect(el.querySelector('button.ajouter')).toBeNull();
+    expect(el.querySelector('dialog .actions')).toBeNull();
+  });
+
+  it('opens the form pre-filled from the page when adding', async () => {
+    const fixture = await afficher('corrode', undefined, true);
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('button.ajouter')!.click();
+    const rendu = await rafraichir(fixture);
+    const formulaire = rendu.querySelector('app-formulaire-fiche dialog')!;
+    expect((formulaire as HTMLDialogElement).open).toBe(true);
+    expect(formulaire.querySelector('h2')?.textContent).toContain('Nouvelle line-up · Corrode');
+  });
+
+  it('opens the form with the fiche when editing', async () => {
+    const fixture = await afficher('corrode', 'corrode-sova-shock-b-plant', true);
+    const el = fixture.nativeElement as HTMLElement;
+    [...el.querySelectorAll<HTMLButtonElement>('dialog .actions button')]
+      .find((b) => b.textContent?.trim() === 'Modifier')!
+      .click();
+    const rendu = await rafraichir(fixture);
+    expect(rendu.querySelector('app-formulaire-fiche h2')?.textContent).toContain(
+      'Modifier la line-up',
+    );
+    expect(
+      rendu.querySelector<HTMLInputElement>('app-formulaire-fiche input[formcontrolname="titre"]')!
+        .value,
+    ).toBe('Shock post-plant B par défaut');
+  });
+
+  it('deletes after confirmation', async () => {
+    const fixture = await afficher('corrode', undefined, true);
+    const fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
+    const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await (
+      fixture.componentInstance as unknown as { supprimer(f: Fiche): Promise<void> }
+    ).supprimer(fiches.fiches[1]);
+    const rendu = await rafraichir(fixture);
+    expect(confirmer).toHaveBeenCalled();
+    expect(fiches.fiches.some((f) => f.id === 'corrode-sova-shock-b-plant')).toBe(false);
+    expect(rendu.querySelectorAll('app-carte-fiche').length).toBe(1);
+    confirmer.mockRestore();
   });
 });

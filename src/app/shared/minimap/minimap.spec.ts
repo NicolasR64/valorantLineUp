@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { FICHES_CORRODE } from '../../data/fiches-corrode';
+import { FICHES_EXEMPLE } from '../../testing/fiches-exemple';
 import { Minimap } from './minimap';
 
 function afficher(ids: string[]) {
@@ -9,7 +9,7 @@ function afficher(ids: string[]) {
   fixture.componentRef.setInput('nomMap', 'Corrode');
   fixture.componentRef.setInput(
     'fiches',
-    FICHES_CORRODE.filter((f) => ids.includes(f.id)),
+    FICHES_EXEMPLE.filter((f) => ids.includes(f.id)),
   );
   fixture.detectChanges();
   return fixture;

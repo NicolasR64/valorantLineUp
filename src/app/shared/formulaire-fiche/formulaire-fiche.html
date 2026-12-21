@@ -1,0 +1,149 @@
+<dialog #dialog aria-labelledby="titre-formulaire" (close)="fermer.emit()">
+  @if (edition()) {
+    <form class="contenu" [formGroup]="form" (ngSubmit)="enregistrer()">
+      <header>
+        <h2 id="titre-formulaire">
+          {{ modification() ? 'Modifier la line-up' : 'Nouvelle line-up' }} · {{ infoMap().nom }}
+        </h2>
+        <button type="button" class="fermer" aria-label="Fermer" (click)="annuler()">✕</button>
+      </header>
+
+      <div class="ligne">
+        <label class="champ">
+          <span>Agent</span>
+          <select formControlName="agent" (change)="changerAgent($any($event.target).value)">
+            @for (a of agents; track a.id) {
+              <option [value]="a.id">{{ a.nom }}</option>
+            }
+          </select>
+        </label>
+        <label class="champ">
+          <span>Site</span>
+          <select formControlName="site">
+            <option value="">Aucun</option>
+            @for (s of infoMap().sites; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <app-choix-segmente
+        libelle="Side"
+        [options]="optionsSide"
+        [valeur]="form.controls.side.value"
+        (choix)="choisirSide($event)"
+      />
+
+      <label class="champ">
+        <span>Titre</span>
+        <input formControlName="titre" maxlength="120" placeholder="Recon B main depuis le spawn" />
+        @if (form.controls.titre.invalid && (form.controls.titre.touched || tentative())) {
+          <small class="invalide">Le titre est obligatoire (120 caractères au plus).</small>
+        }
+      </label>
+
+      <fieldset class="utilitaires">
+        <legend>Utilitaires</legend>
+        <div class="types" role="group" aria-label="Type d'utilitaire">
+          @for (t of typesAgent(); track t) {
+            <button
+              type="button"
+              [class.actif]="typeChoisi() === t"
+              [attr.aria-pressed]="typeChoisi() === t"
+              (click)="choisirType(t)"
+            >
+              {{ libelles[t] }}
+            </button>
+          }
+        </div>
+
+        @if (infoMap().minimap; as image) {
+          <p class="consigne" aria-live="polite">{{ consigne() }}</p>
+          <app-minimap
+            [image]="image"
+            [nomMap]="infoMap().nom"
+            [fiches]="apercu()"
+            [edition]="true"
+            [enAttente]="enAttente()"
+            (pointe)="poser($event)"
+          />
+        } @else {
+          <p class="consigne">
+            Pas de minimap pour cette map : l'utilitaire est ajouté sans position.
+          </p>
+          <button
+            type="button"
+            class="secondaire"
+            [disabled]="!typeChoisi()"
+            (click)="ajouterSansPosition()"
+          >
+            Ajouter l'utilitaire
+          </button>
+        }
+
+        @if (utilitaires().length) {
+          <ul class="poses">
+            @for (u of utilitaires(); track $index) {
+              <li>
+                <span>{{ libelles[u.type] }}</span>
+                <button
+                  type="button"
+                  class="retirer"
+                  [attr.aria-label]="'Retirer ' + libelles[u.type]"
+                  (click)="retirer($index)"
+                >
+                  Retirer
+                </button>
+              </li>
+            }
+          </ul>
+        } @else if (tentative()) {
+          <small class="invalide">Place au moins un utilitaire.</small>
+        }
+        @if (enAttente() && tentative()) {
+          <small class="invalide"
+            >Termine l'utilitaire en cours (second point) ou change de type.</small
+          >
+        }
+      </fieldset>
+
+      <label class="champ">
+        <span>Lien YouTube (avec le timestamp si besoin)</span>
+        <input
+          formControlName="videoUrl"
+          type="url"
+          inputmode="url"
+          placeholder="https://youtu.be/…?t=42"
+        />
+        @if (form.controls.videoUrl.invalid && (form.controls.videoUrl.touched || tentative())) {
+          <small class="invalide">Ce n'est pas un lien YouTube valide.</small>
+        }
+      </label>
+      @if (apercuVideo(); as lien) {
+        <app-lecteur-video [lien]="lien" />
+      }
+
+      <label class="champ">
+        <span>Notes</span>
+        <textarea
+          formControlName="notes"
+          rows="3"
+          maxlength="2000"
+          placeholder="Saut + clic gauche, 2 rebonds"
+        ></textarea>
+      </label>
+
+      @if (erreur(); as e) {
+        <p class="erreur" role="alert">{{ e }}</p>
+      }
+
+      <footer>
+        <button type="button" class="secondaire" (click)="annuler()">Annuler</button>
+        <button type="submit" class="principal" [disabled]="envoi()">
+          {{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </footer>
+    </form>
+  }
+</dialog>

@@ -55,3 +55,6 @@ export interface FiltreFiches {
   side: Side;
   site?: Site;
 }
+
+/** Fiche à enregistrer (l'identifiant est attribué par la base). */
+export type NouvelleFiche = Omit<Fiche, 'id'>;

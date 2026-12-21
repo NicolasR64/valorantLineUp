@@ -78,3 +78,28 @@ svg {
     fill: #6ee7d8;
   }
 }
+
+// Mode édition : la carte entière reçoit les taps, les tracés ne sont plus cliquables.
+.edition {
+  cursor: crosshair;
+
+  .trace {
+    pointer-events: none;
+  }
+}
+
+.attente {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 0.6;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}

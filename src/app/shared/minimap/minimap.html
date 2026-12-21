@@ -1,6 +1,13 @@
-<div class="minimap">
+<div class="minimap" [class.edition]="edition()">
   <img #img [src]="image()" [alt]="'Minimap de ' + nomMap()" (load)="surChargement(img)" />
-  <svg [attr.viewBox]="'0 0 100 ' + hauteur()" aria-label="Line-ups sur la minimap">
+  <svg
+    #svg
+    [attr.viewBox]="'0 0 100 ' + hauteur()"
+    [attr.aria-label]="
+      edition() ? 'Tape sur la minimap pour placer l’utilitaire' : 'Line-ups sur la minimap'
+    "
+    (click)="surClic($event, svg)"
+  >
     <defs>
       <marker
         id="fleche"
@@ -17,12 +24,12 @@
     @for (t of traces(); track t.id) {
       <g
         class="trace"
-        role="button"
-        tabindex="0"
+        [attr.role]="edition() ? null : 'button'"
+        [attr.tabindex]="edition() ? null : 0"
         [attr.aria-label]="t.titre"
-        (click)="ouvrir.emit(t.id)"
-        (keydown.enter)="ouvrir.emit(t.id)"
-        (keydown.space)="ouvrir.emit(t.id); $event.preventDefault()"
+        (click)="ouvrirTrace(t.id)"
+        (keydown.enter)="ouvrirTrace(t.id)"
+        (keydown.space)="ouvrirTrace(t.id); $event.preventDefault()"
       >
         <title>{{ t.titre }}</title>
         @for (s of t.segments; track $index) {
@@ -42,6 +49,9 @@
           <circle [attr.class]="'point ' + m.type" [attr.cx]="m.x" [attr.cy]="m.y" r="1.6" />
         }
       </g>
+    }
+    @if (attente(); as a) {
+      <circle class="attente" [attr.cx]="a.x" [attr.cy]="a.y" r="1.8" />
     }
   </svg>
 </div>

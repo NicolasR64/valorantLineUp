@@ -1,3 +1,4 @@
+import { fournirFakes } from './testing/fakes';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -10,7 +11,7 @@ describe('routes', () => {
   beforeEach(async () => {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding())],
+      providers: [provideRouter(routes, withComponentInputBinding()), ...fournirFakes()],
     });
     harness = await RouterTestingHarness.create();
     router = TestBed.inject(Router);

@@ -3,10 +3,10 @@ import { Fiche } from '../core/models';
 const FICTIF = 'Exemple fictif, à remplacer par une vraie line-up.';
 
 /**
- * Fiches d'exemple de Corrode, écrites en dur en attendant Supabase (étape 3).
+ * Fiches d'exemple de Corrode, pour les tests uniquement (les vraies sont dans Supabase).
  * Coordonnées placées sur public/maps/Corrode_minimap.webp (site A en haut, site B en bas).
  */
-export const FICHES_CORRODE: readonly Fiche[] = [
+export const FICHES_EXEMPLE: readonly Fiche[] = [
   {
     id: 'corrode-sova-recon-a-main',
     agent: 'sova',

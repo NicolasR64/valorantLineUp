@@ -19,7 +19,7 @@ export class Accueil {
   protected readonly nomAgent = () => infoAgent(this.preferences.agent()).nom;
 
   protected readonly comptes = resource({
-    params: () => this.preferences.agent(),
-    loader: ({ params }) => this.fichesService.compterParMap(params),
+    params: () => ({ agent: this.preferences.agent(), version: this.fichesService.version() }),
+    loader: ({ params }) => this.fichesService.compterParMap(params.agent),
   });
 }

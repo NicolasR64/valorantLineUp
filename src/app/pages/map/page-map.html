@@ -4,6 +4,9 @@
     <h1>
       {{ info().nom }} <span class="agent">· {{ agent().nom }}</span>
     </h1>
+    @if (auth.connecte()) {
+      <button type="button" class="ajouter" (click)="ajouter()">+ Ajouter</button>
+    }
   </header>
 
   <section class="filtres">
@@ -46,5 +49,20 @@
     </ul>
   }
 
-  <app-modale-fiche [fiche]="ficheOuverte.value()" (fermer)="fermer()" />
+  @if (erreurSuppression(); as e) {
+    <p class="etat erreur" role="alert">{{ e }}</p>
+  }
+
+  <app-modale-fiche
+    [fiche]="ficheOuverte.value()"
+    [modifiable]="auth.connecte()"
+    (fermer)="fermer()"
+    (modifier)="modifier($event)"
+    (supprimer)="supprimer($event)"
+  />
+  <app-formulaire-fiche
+    [edition]="edition()"
+    (fermer)="edition.set(null)"
+    (enregistree)="enregistree($event)"
+  />
 </main>

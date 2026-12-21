@@ -1,3 +1,4 @@
+import { fournirFakes } from '../../testing/fakes';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Preferences } from '../../core/preferences';
@@ -8,7 +9,10 @@ describe('Accueil', () => {
   beforeEach(() => localStorage.clear());
 
   async function afficher() {
-    TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [Accueil],
+      providers: [provideRouter([]), ...fournirFakes()],
+    });
     const fixture = TestBed.createComponent(Accueil);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -41,7 +45,10 @@ describe('Accueil', () => {
 describe('Accueil illustrations', () => {
   it('uses the map own illustration when it has one', async () => {
     localStorage.clear();
-    TestBed.configureTestingModule({ imports: [Accueil], providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      imports: [Accueil],
+      providers: [provideRouter([]), ...fournirFakes()],
+    });
     const fixture = TestBed.createComponent(Accueil);
     await fixture.whenStable();
     fixture.detectChanges();
