@@ -20,8 +20,8 @@ describe('Minimap', () => {
     const el = afficher(['corrode-sova-recon-a-main']).nativeElement as HTMLElement;
     const trait = el.querySelector('line.trait')!;
     expect(trait.getAttribute('marker-end')).toBe('url(#fleche)');
-    expect(Number(trait.getAttribute('x1'))).toBeCloseTo(22);
-    expect(Number(trait.getAttribute('y2'))).toBeCloseTo(30);
+    expect(Number(trait.getAttribute('x1'))).toBeCloseTo(60);
+    expect(Number(trait.getAttribute('y2'))).toBeCloseTo(19);
   });
 
   it('draws Cypher traps as lines without arrow and other utilities as points', () => {

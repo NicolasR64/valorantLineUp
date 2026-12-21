@@ -25,7 +25,7 @@ describe('PageMap', () => {
   it('shows the minimap and the cards of the selected agent and side', async () => {
     const el = (await afficher()).nativeElement as HTMLElement;
     expect(el.querySelector('app-minimap img')?.getAttribute('src')).toBe(
-      'maps/corrode-minimap-provisoire.svg',
+      'maps/Corrode_minimap.webp',
     );
     expect(el.querySelectorAll('g.trace').length).toBe(2); // Sova, attaque
     expect(el.querySelectorAll('app-carte-fiche').length).toBe(2);
@@ -57,8 +57,8 @@ describe('PageMap', () => {
   });
 
   it('says when the minimap is missing and when there is nothing to show', async () => {
-    const el = (await afficher('haven')).nativeElement as HTMLElement;
-    expect(el.textContent).toContain("La minimap de Haven n'est pas encore ajoutée.");
+    const el = (await afficher('summit')).nativeElement as HTMLElement;
+    expect(el.textContent).toContain("La minimap de Summit n'est pas encore ajoutée.");
     expect(el.textContent).toContain('Aucune line-up Sova pour ce filtre.');
   });
 

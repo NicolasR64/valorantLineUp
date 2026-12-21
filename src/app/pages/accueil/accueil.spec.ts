@@ -22,7 +22,7 @@ describe('Accueil', () => {
     const corrode = [...cards].find((c) => c.querySelector('.nom')?.textContent === 'Corrode')!;
     expect(corrode.getAttribute('href')).toBe('/map/corrode');
     expect(corrode.querySelector('img')?.getAttribute('src')).toBe(
-      'maps/illustration-provisoire.svg',
+      'maps/Loading_Screen_Corrode.webp',
     );
     expect(corrode.querySelector('.compte')?.textContent?.trim()).toBe('3 line-ups Sova');
   });
@@ -49,5 +49,11 @@ describe('Accueil illustrations', () => {
       (c) => c.querySelector('.nom')?.textContent === 'Bind',
     )!;
     expect(bind.querySelector('img')?.getAttribute('src')).toBe('maps/Loading_Screen_Bind.webp');
+    const summit = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a.map')].find(
+      (c) => c.querySelector('.nom')?.textContent === 'Summit',
+    )!;
+    expect(summit.querySelector('img')?.getAttribute('src')).toBe(
+      'maps/illustration-provisoire.svg',
+    );
   });
 });

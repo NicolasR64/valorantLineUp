@@ -29,27 +29,28 @@ export const AGENTS: readonly InfoAgent[] = [
 const AB: readonly Site[] = ['A', 'B', 'Mid'];
 const ABC: readonly Site[] = ['A', 'B', 'C', 'Mid'];
 
+/** Images d'une map, rangées dans public/maps/ sous les noms du wiki Valorant. */
+const images = (nom: string) => ({
+  illustration: `maps/Loading_Screen_${nom}.webp`,
+  minimap: `maps/${nom}_minimap.webp`,
+});
+
 /** Maps du jeu avec sites (source : valorant-api.com, 21/12/2026), par ordre alphabétique. */
 export const MAPS: readonly InfoMap[] = [
-  { id: 'abyss', nom: 'Abyss', sites: AB },
-  { id: 'ascent', nom: 'Ascent', sites: AB },
-  {
-    id: 'bind',
-    nom: 'Bind',
-    sites: AB,
-    illustration: 'maps/Loading_Screen_Bind.webp',
-    minimap: 'maps/Bind_minimap.webp',
-  },
-  { id: 'breeze', nom: 'Breeze', sites: AB },
-  { id: 'corrode', nom: 'Corrode', sites: AB, minimap: 'maps/corrode-minimap-provisoire.svg' },
-  { id: 'fracture', nom: 'Fracture', sites: AB },
-  { id: 'haven', nom: 'Haven', sites: ABC },
-  { id: 'icebox', nom: 'Icebox', sites: AB },
-  { id: 'lotus', nom: 'Lotus', sites: ABC },
-  { id: 'pearl', nom: 'Pearl', sites: AB },
-  { id: 'split', nom: 'Split', sites: AB },
+  { id: 'abyss', nom: 'Abyss', sites: AB, ...images('Abyss') },
+  { id: 'ascent', nom: 'Ascent', sites: AB, ...images('Ascent') },
+  { id: 'bind', nom: 'Bind', sites: AB, ...images('Bind') },
+  { id: 'breeze', nom: 'Breeze', sites: AB, ...images('Breeze') },
+  { id: 'corrode', nom: 'Corrode', sites: AB, ...images('Corrode') },
+  { id: 'fracture', nom: 'Fracture', sites: AB, ...images('Fracture') },
+  { id: 'haven', nom: 'Haven', sites: ABC, ...images('Haven') },
+  { id: 'icebox', nom: 'Icebox', sites: AB, ...images('Icebox') },
+  { id: 'lotus', nom: 'Lotus', sites: ABC, ...images('Lotus') },
+  { id: 'pearl', nom: 'Pearl', sites: AB, ...images('Pearl') },
+  { id: 'split', nom: 'Split', sites: AB, ...images('Split') },
+  // Images de Summit pas encore ajoutées : image provisoire et pas de minimap.
   { id: 'summit', nom: 'Summit', sites: AB },
-  { id: 'sunset', nom: 'Sunset', sites: AB },
+  { id: 'sunset', nom: 'Sunset', sites: AB, ...images('Sunset') },
 ];
 
 export const SIDES: readonly { id: Side; nom: string }[] = [

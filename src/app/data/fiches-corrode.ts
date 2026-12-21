@@ -4,7 +4,7 @@ const FICTIF = 'Exemple fictif, à remplacer par une vraie line-up.';
 
 /**
  * Fiches d'exemple de Corrode, écrites en dur en attendant Supabase (étape 3).
- * Les coordonnées sont placées sur la minimap provisoire et seront à reprendre sur la vraie.
+ * Coordonnées placées sur public/maps/Corrode_minimap.webp (site A en haut, site B en bas).
  */
 export const FICHES_CORRODE: readonly Fiche[] = [
   {
@@ -14,7 +14,7 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     side: 'attaque',
     site: 'A',
     titre: 'Recon A main depuis le spawn',
-    utilitaires: [{ type: 'recon', depart: { x: 0.22, y: 0.82 }, arrivee: { x: 0.24, y: 0.3 } }],
+    utilitaires: [{ type: 'recon', depart: { x: 0.6, y: 0.28 }, arrivee: { x: 0.4, y: 0.19 } }],
     videoUrl: 'https://youtu.be/AAAAAAAAAAA?t=42',
     images: [],
     notes: `${FICTIF} Saut + clic gauche, 2 rebonds.`,
@@ -26,7 +26,7 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     side: 'attaque',
     site: 'B',
     titre: 'Shock post-plant B par défaut',
-    utilitaires: [{ type: 'shock', depart: { x: 0.68, y: 0.6 }, arrivee: { x: 0.76, y: 0.28 } }],
+    utilitaires: [{ type: 'shock', depart: { x: 0.62, y: 0.71 }, arrivee: { x: 0.4, y: 0.76 } }],
     images: [],
     notes: `${FICTIF} Charge complète, 1 rebond.`,
   },
@@ -37,7 +37,7 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     side: 'defense',
     site: 'Mid',
     titre: 'Recon mid au début du round',
-    utilitaires: [{ type: 'recon', depart: { x: 0.5, y: 0.18 }, arrivee: { x: 0.5, y: 0.55 } }],
+    utilitaires: [{ type: 'recon', depart: { x: 0.12, y: 0.5 }, arrivee: { x: 0.58, y: 0.5 } }],
     images: [],
     notes: `${FICTIF} Sans charge, viser le haut de la porte.`,
   },
@@ -49,10 +49,10 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     site: 'A',
     titre: 'Setup A, trap à l’entrée principale',
     utilitaires: [
-      { type: 'trap', depart: { x: 0.16, y: 0.42 }, arrivee: { x: 0.3, y: 0.42 } },
-      { type: 'trap', depart: { x: 0.33, y: 0.3 }, arrivee: { x: 0.33, y: 0.4 } },
-      { type: 'cage', arrivee: { x: 0.24, y: 0.36 } },
-      { type: 'cam', arrivee: { x: 0.2, y: 0.24 } },
+      { type: 'trap', depart: { x: 0.44, y: 0.12 }, arrivee: { x: 0.5, y: 0.12 } },
+      { type: 'trap', depart: { x: 0.5, y: 0.2 }, arrivee: { x: 0.5, y: 0.27 } },
+      { type: 'cage', arrivee: { x: 0.4, y: 0.22 } },
+      { type: 'cam', arrivee: { x: 0.33, y: 0.25 } },
     ],
     images: [],
     notes: FICTIF,
@@ -65,9 +65,9 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     site: 'B',
     titre: 'Setup B, traps croisés',
     utilitaires: [
-      { type: 'trap', depart: { x: 0.7, y: 0.4 }, arrivee: { x: 0.84, y: 0.4 } },
-      { type: 'trap', depart: { x: 0.66, y: 0.3 }, arrivee: { x: 0.66, y: 0.42 } },
-      { type: 'cage', arrivee: { x: 0.76, y: 0.34 } },
+      { type: 'trap', depart: { x: 0.47, y: 0.7 }, arrivee: { x: 0.47, y: 0.78 } },
+      { type: 'trap', depart: { x: 0.5, y: 0.8 }, arrivee: { x: 0.56, y: 0.8 } },
+      { type: 'cage', arrivee: { x: 0.4, y: 0.74 } },
     ],
     images: [],
     notes: FICTIF,
@@ -80,8 +80,8 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     site: 'Mid',
     titre: 'Caméra mid et trap de flanc',
     utilitaires: [
-      { type: 'cam', arrivee: { x: 0.52, y: 0.4 } },
-      { type: 'trap', depart: { x: 0.44, y: 0.5 }, arrivee: { x: 0.56, y: 0.5 } },
+      { type: 'cam', arrivee: { x: 0.52, y: 0.5 } },
+      { type: 'trap', depart: { x: 0.44, y: 0.47 }, arrivee: { x: 0.44, y: 0.55 } },
     ],
     images: [],
     notes: FICTIF,
@@ -94,8 +94,8 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     site: 'B',
     titre: 'Mur B main pour ralentir le rush',
     utilitaires: [
-      { type: 'mur', depart: { x: 0.7, y: 0.46 }, arrivee: { x: 0.82, y: 0.46 } },
-      { type: 'slow', arrivee: { x: 0.76, y: 0.54 } },
+      { type: 'mur', depart: { x: 0.34, y: 0.7 }, arrivee: { x: 0.46, y: 0.7 } },
+      { type: 'slow', arrivee: { x: 0.4, y: 0.62 } },
     ],
     images: [],
     notes: FICTIF,
@@ -108,8 +108,8 @@ export const FICHES_CORRODE: readonly Fiche[] = [
     site: 'A',
     titre: 'Slows pour tenir le post-plant A',
     utilitaires: [
-      { type: 'slow', arrivee: { x: 0.18, y: 0.4 } },
-      { type: 'slow', arrivee: { x: 0.3, y: 0.34 } },
+      { type: 'slow', arrivee: { x: 0.33, y: 0.1 } },
+      { type: 'slow', arrivee: { x: 0.38, y: 0.27 } },
     ],
     images: [],
     notes: FICTIF,
