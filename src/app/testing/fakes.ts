@@ -95,19 +95,23 @@ export class ImagesEnMemoire implements Pick<
   'compresser' | 'envoyer' | 'supprimer'
 > {
   envoyees: string[] = [];
+  /** Noms des fichiers envoyés, dans l'ordre (la doublure ne compresse pas). */
+  fichiersEnvoyes: string[] = [];
   supprimees: string[] = [];
-  /** Si vrai, le prochain envoi échoue. */
-  echecEnvoi = false;
+  /** Nombre d'envois qui réussissent encore ; ensuite, tous les envois échouent. Infini par défaut. */
+  envoisAvantEchec = Infinity;
   private compteur = 0;
 
   async compresser(fichier: File): Promise<Blob> {
     return fichier;
   }
 
-  async envoyer(_image: Blob): Promise<string> {
-    if (this.echecEnvoi) throw new Error('Réseau indisponible');
+  async envoyer(image: Blob): Promise<string> {
+    if (this.envoisAvantEchec <= 0) throw new Error('Réseau indisponible');
+    this.envoisAvantEchec--;
     const chemin = `u1/image-${++this.compteur}.webp`;
     this.envoyees.push(chemin);
+    this.fichiersEnvoyes.push(image instanceof File ? image.name : '(blob)');
     return chemin;
   }
 

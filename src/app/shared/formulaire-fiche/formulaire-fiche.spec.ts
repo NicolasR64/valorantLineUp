@@ -64,10 +64,12 @@ function remplirCypher() {
 }
 
 let apercus = 0;
+let liberes: ReturnType<typeof vi.fn<(url: string) => void>>;
 beforeEach(() => {
   apercus = 0;
   URL.createObjectURL = () => `blob:apercu-${++apercus}`;
-  URL.revokeObjectURL = () => undefined;
+  liberes = vi.fn<(url: string) => void>();
+  URL.revokeObjectURL = liberes;
 });
 
 async function enregistrer() {
@@ -184,19 +186,30 @@ describe('FormulaireFiche', () => {
     el.querySelector<HTMLButtonElement>('.vignettes .retirer')!.click();
     fixture.detectChanges();
     expect(el.querySelectorAll('.vignettes li').length).toBe(2);
+    expect(liberes).toHaveBeenCalledWith('blob:apercu-1');
     expect(images.envoyees).toEqual([]);
 
     remplirCypher();
     await enregistrer();
+    expect(images.fichiersEnvoyes).toEqual(['b.jpg', 'c.jpg']);
     expect(images.envoyees).toEqual(['u1/image-1.webp', 'u1/image-2.webp']);
     expect(fiches.fiches.find((f) => f.id === enregistrees[0].id)?.images).toEqual(images.envoyees);
   });
 
   it('uploads nothing when cancelled', async () => {
     await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    let fermee = false;
+    fixture.componentInstance.fermer.subscribe(() => (fermee = true));
     choisirImages('a.jpg');
+    remplirCypher();
     bouton('Annuler').click();
+    // Selon l'environnement, close() déclenche l'événement « close » de façon synchrone ou non.
+    el.querySelector('dialog')!.dispatchEvent(new Event('close'));
+    await fixture.whenStable();
+    expect(el.querySelector('dialog')!.open).toBe(false);
+    expect(fermee).toBe(true);
     expect(images.envoyees).toEqual([]);
+    expect(enregistrees.length).toBe(0);
   });
 
   it('limits images to 10', async () => {
@@ -230,13 +243,30 @@ describe('FormulaireFiche', () => {
     ]);
   });
 
-  it('does not save the fiche when an image upload fails', async () => {
+  it('does not save the fiche when an image upload fails, and removes those already sent', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    choisirImages('a.jpg', 'b.jpg');
+    remplirCypher();
+    images.envoisAvantEchec = 1;
+    await enregistrer();
+    expect(enregistrees.length).toBe(0);
+    expect(fiches.fiches.some((f) => f.titre === 'Cam A')).toBe(false);
+    expect(images.supprimees).toEqual(['u1/image-1.webp']);
+    expect(el.querySelector('.erreur')?.textContent).toContain('Envoi des images impossible');
+    expect(bouton('Enregistrer').disabled).toBe(false);
+  });
+
+  it('removes the uploaded images when saving the fiche fails', async () => {
     await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
     choisirImages('a.jpg');
     remplirCypher();
-    images.echecEnvoi = true;
+    fiches.creer = async () => {
+      throw new Error('Base indisponible');
+    };
     await enregistrer();
     expect(enregistrees.length).toBe(0);
-    expect(el.querySelector('.erreur')?.textContent).toContain('Envoi des images impossible');
+    expect(images.envoyees).toEqual(['u1/image-1.webp']);
+    expect(images.supprimees).toEqual(['u1/image-1.webp']);
+    expect(el.querySelector('.erreur')?.textContent).toContain('Enregistrement impossible');
   });
 });

@@ -18,6 +18,19 @@ export const urlImage = (chemin: string): string =>
     .map(encodeURIComponent)
     .join('/')}`;
 
+/**
+ * Identifiant aléatoire. crypto.randomUUID n'existe qu'en contexte sécurisé (https, localhost) :
+ * sur une tablette qui ouvre http://<IP du PC>:4200, on le fabrique avec getRandomValues.
+ */
+export function identifiantAleatoire(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const octets = crypto.getRandomValues(new Uint8Array(16));
+  octets[6] = (octets[6] & 0x0f) | 0x40;
+  octets[8] = (octets[8] & 0x3f) | 0x80;
+  const hex = [...octets].map((o) => o.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 const enBlob = (canvas: HTMLCanvasElement, type: string, qualite: number) =>
   new Promise<Blob | null>((ok) => canvas.toBlob(ok, type, qualite));
 
@@ -60,7 +73,7 @@ export class ImagesService {
     const uid = data.session?.user.id;
     if (!uid) throw new Error('Connecte-toi pour ajouter des images.');
     const extension = image.type === 'image/webp' ? 'webp' : 'jpg';
-    const chemin = `${uid}/${crypto.randomUUID()}.${extension}`;
+    const chemin = `${uid}/${identifiantAleatoire()}.${extension}`;
     const { error } = await this.supabase.storage.from(BUCKET_IMAGES).upload(chemin, image, {
       contentType: image.type,
       cacheControl: '31536000',

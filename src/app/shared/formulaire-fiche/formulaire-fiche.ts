@@ -9,6 +9,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -163,7 +164,9 @@ export class FormulaireFiche {
       const edition = this.edition();
       const d = this.dialog().nativeElement;
       if (edition) {
-        this.initialiser(edition);
+        // Sans untracked, l'effet suivrait les signaux lus pendant la remise à zéro
+        // (dont images) et se relancerait à chaque écriture : boucle infinie.
+        untracked(() => this.initialiser(edition));
         if (!d.open) {
           ouvrirDialog(d);
         }

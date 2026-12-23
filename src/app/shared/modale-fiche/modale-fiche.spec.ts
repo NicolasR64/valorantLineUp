@@ -37,6 +37,7 @@ describe('ModaleFiche', () => {
     fixture.componentInstance.fermer.subscribe(() => (fermee = true));
     const el = fixture.nativeElement as HTMLElement;
     el.querySelector<HTMLButtonElement>('button.fermer')!.click();
+    expect(el.querySelector('dialog')!.open).toBe(false);
     // Selon l'environnement, close() déclenche l'événement « close » de façon synchrone ou non.
     el.querySelector('dialog')!.dispatchEvent(new Event('close'));
     expect(fermee).toBe(true);
@@ -70,5 +71,18 @@ describe('ModaleFiche', () => {
       FICHES_EXEMPLE[0].utilitaires.length,
     );
     expect(el.querySelector('.galerie')).toBeNull();
+  });
+
+  it('closes the enlarged image when another fiche is shown', () => {
+    const fixture = creer();
+    fixture.componentRef.setInput('fiche', { ...FICHES_EXEMPLE[0], images: ['u1/a.webp'] });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.galerie button')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.agrandie')).not.toBeNull();
+    fixture.componentRef.setInput('fiche', { ...FICHES_EXEMPLE[1], images: ['u1/b.webp'] });
+    fixture.detectChanges();
+    expect(el.querySelector('.agrandie')).toBeNull();
   });
 });

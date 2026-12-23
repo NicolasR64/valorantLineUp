@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test -- --watch=false
+        # Une boucle infinie dans un test ne déclenche pas le délai de Vitest : on borne l'étape.
+        timeout-minutes: 5
       - run: npm run build -- --base-href /valorantLineUp/
       - name: SPA fallback and disable Jekyll
         run: |

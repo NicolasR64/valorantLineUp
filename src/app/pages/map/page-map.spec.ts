@@ -7,6 +7,8 @@ import { provideRouter } from '@angular/router';
 import { Preferences } from '../../core/preferences';
 import { PageMap } from './page-map';
 
+afterEach(() => vi.restoreAllMocks());
+
 async function afficher(map = 'corrode', fiche?: string, connecte = false) {
   TestBed.configureTestingModule({
     imports: [PageMap],
@@ -109,20 +111,34 @@ describe('PageMap', () => {
     ).toBe('Shock post-plant B par défaut');
   });
 
-  it('deletes after confirmation', async () => {
+  it('deletes after confirmation, with its images', async () => {
     const fixture = await afficher('corrode', undefined, true);
     const fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
     const images = TestBed.inject(ImagesService) as unknown as ImagesEnMemoire;
-    fiches.fiches[1].images = ['u1/plant.webp'];
+    const fiche = fiches.fiches.find((f) => f.id === 'corrode-sova-shock-b-plant')!;
+    fiche.images = ['u1/plant.webp'];
     const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await (
       fixture.componentInstance as unknown as { supprimer(f: Fiche): Promise<void> }
-    ).supprimer(fiches.fiches[1]);
+    ).supprimer(fiche);
     const rendu = await rafraichir(fixture);
     expect(confirmer).toHaveBeenCalled();
     expect(fiches.fiches.some((f) => f.id === 'corrode-sova-shock-b-plant')).toBe(false);
     expect(rendu.querySelectorAll('app-carte-fiche').length).toBe(1);
     expect(images.supprimees).toEqual(['u1/plant.webp']);
-    confirmer.mockRestore();
+  });
+
+  it('deletes nothing when the confirmation is refused', async () => {
+    const fixture = await afficher('corrode', undefined, true);
+    const fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
+    const images = TestBed.inject(ImagesService) as unknown as ImagesEnMemoire;
+    const fiche = fiches.fiches.find((f) => f.id === 'corrode-sova-shock-b-plant')!;
+    fiche.images = ['u1/plant.webp'];
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await (
+      fixture.componentInstance as unknown as { supprimer(f: Fiche): Promise<void> }
+    ).supprimer(fiche);
+    expect(fiches.fiches.some((f) => f.id === 'corrode-sova-shock-b-plant')).toBe(true);
+    expect(images.supprimees).toEqual([]);
   });
 });

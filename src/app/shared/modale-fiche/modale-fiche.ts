@@ -5,8 +5,8 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   output,
-  signal,
   viewChild,
 } from '@angular/core';
 import { urlImage } from '../../core/images.service';
@@ -32,8 +32,11 @@ export class ModaleFiche {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly libelles = LIBELLES_UTILITAIRES;
   protected readonly urlImage = urlImage;
-  /** Image affichée en grand (URL), sinon null. */
-  protected readonly agrandie = signal<string | null>(null);
+  /** Image affichée en grand (URL), sinon null ; revient à null quand la fiche change. */
+  protected readonly agrandie = linkedSignal<Fiche | undefined, string | null>({
+    source: this.fiche,
+    computation: () => null,
+  });
 
   protected readonly meta = computed(() => {
     const f = this.fiche();
@@ -44,10 +47,6 @@ export class ModaleFiche {
   });
 
   constructor() {
-    effect(() => {
-      this.fiche();
-      this.agrandie.set(null);
-    });
     effect(() => {
       const d = this.dialog().nativeElement;
       if (this.fiche() && !d.open) {

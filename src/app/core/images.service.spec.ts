@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { ImagesService, urlImage } from './images.service';
+import { ImagesService, identifiantAleatoire, urlImage } from './images.service';
 import { SUPABASE, SUPABASE_URL } from './supabase';
 
 /** Client Supabase réduit à ce que le service utilise. */
-function clientFactice(uid: string | null) {
+function clientFactice(uid: string | null, erreur: { message: string } | null = null) {
   const envois: { chemin: string; options: unknown }[] = [];
   const suppressions: string[][] = [];
   const client = {
@@ -16,11 +16,11 @@ function clientFactice(uid: string | null) {
         return {
           upload: async (chemin: string, _blob: Blob, options: unknown) => {
             envois.push({ chemin, options });
-            return { error: null };
+            return { error: erreur };
           },
           remove: async (chemins: string[]) => {
             suppressions.push(chemins);
-            return { error: null };
+            return { error: erreur };
           },
         };
       },
@@ -29,8 +29,8 @@ function clientFactice(uid: string | null) {
   return { client, envois, suppressions };
 }
 
-function creer(uid: string | null) {
-  const faux = clientFactice(uid);
+function creer(uid: string | null, erreur: { message: string } | null = null) {
+  const faux = clientFactice(uid, erreur);
   TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: faux.client }] });
   return { service: TestBed.inject(ImagesService), ...faux };
 }
@@ -65,5 +65,32 @@ describe('ImagesService', () => {
     expect(urlImage('u1/a b.webp')).toBe(
       `${SUPABASE_URL}/storage/v1/object/public/lineups/u1/a%20b.webp`,
     );
+  });
+
+  it('turns storage errors into readable errors', async () => {
+    const { service } = creer('u1', { message: 'Bucket not found' });
+    await expect(service.envoyer(new Blob(['x'], { type: 'image/webp' }))).rejects.toThrow(
+      'Bucket not found',
+    );
+    await expect(service.supprimer(['u1/a.webp'])).rejects.toThrow('Bucket not found');
+  });
+
+  it('rejects a file that is not a readable image', async () => {
+    const { service } = creer('u1');
+    await expect(service.compresser(new File(['x'], 'a.jpg'))).rejects.toThrow(
+      'pas une image lisible',
+    );
+  });
+
+  it('makes a UUID even without crypto.randomUUID (http on the local network)', () => {
+    const original = crypto.randomUUID;
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      expect(identifiantAleatoire()).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true });
+    }
   });
 });
