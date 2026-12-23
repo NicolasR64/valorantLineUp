@@ -1,4 +1,5 @@
 <main class="page">
+  <p class="surtitre" aria-hidden="true">Map · Line-ups {{ agent().nom }}</p>
   <header class="entete">
     <a class="retour" routerLink="/" aria-label="Retour aux maps">←</a>
     <h1>
@@ -34,7 +35,7 @@
     <p class="etat minimap-absente">La minimap de {{ info().nom }} n'est pas encore ajoutée.</p>
   }
 
-  <h2>Line-ups</h2>
+  <h2 class="titre-filet">Line-ups</h2>
   @if (fiches.isLoading()) {
     <p class="etat">Chargement…</p>
   } @else if (fiches.error()) {

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, resource, signal } from '@a
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { FichesService } from '../../core/fiches.service';
+import { ImagesService } from '../../core/images.service';
 import { Fiche, MapId, Site } from '../../core/models';
 import { Preferences } from '../../core/preferences';
 import { SIDES, estSide, estSite, infoAgent, infoMap } from '../../core/referentiel';
@@ -25,6 +26,7 @@ export class PageMap {
 
   private readonly router = inject(Router);
   private readonly fichesService = inject(FichesService);
+  private readonly imagesService = inject(ImagesService);
   protected readonly preferences = inject(Preferences);
   protected readonly auth = inject(AuthService);
 
@@ -116,6 +118,8 @@ export class PageMap {
     this.erreurSuppression.set(null);
     try {
       await this.fichesService.supprimer(fiche.id);
+      // Les images de la fiche ne servent plus : on les retire du stockage, sans bloquer si ça échoue.
+      void this.imagesService.supprimer(fiche.images).catch(() => undefined);
       this.fermer();
     } catch (e) {
       this.erreurSuppression.set(

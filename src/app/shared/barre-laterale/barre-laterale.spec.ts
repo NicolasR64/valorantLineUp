@@ -5,7 +5,7 @@ import { Preferences } from '../../core/preferences';
 import { BarreLaterale } from './barre-laterale';
 
 describe('BarreLaterale', () => {
-  it('lists the agents and updates the preference on change', async () => {
+  it('lists the agents with their head and selects one on touch', async () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [BarreLaterale],
@@ -13,16 +13,21 @@ describe('BarreLaterale', () => {
     });
     const fixture = TestBed.createComponent(BarreLaterale);
     await fixture.whenStable();
-    const select = (fixture.nativeElement as HTMLElement).querySelector('select')!;
-    expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+    const el = fixture.nativeElement as HTMLElement;
+    const lignes = [...el.querySelectorAll<HTMLButtonElement>('button.agent')];
+    expect(lignes.map((b) => b.querySelector('.nom')?.textContent)).toEqual([
       'Sova',
       'Cypher',
       'Sage',
     ]);
+    expect(lignes[1].querySelector('img')?.getAttribute('src')).toBe('agents/Cypher_icon.webp');
+    expect(lignes[0].getAttribute('aria-pressed')).toBe('true');
 
-    select.value = 'sage';
-    select.dispatchEvent(new Event('change'));
+    lignes[2].click();
+    fixture.detectChanges();
     expect(TestBed.inject(Preferences).agent()).toBe('sage');
+    expect(lignes[2].getAttribute('aria-pressed')).toBe('true');
+    expect(lignes[0].getAttribute('aria-pressed')).toBe('false');
   });
 
   it('offers to sign in, or to sign out when signed in', async () => {

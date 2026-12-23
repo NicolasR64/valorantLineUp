@@ -1,25 +1,92 @@
+// Jetons de design communs à toutes les pages (voir la section « Design » de CLAUDE.md).
 :root {
   color-scheme: dark;
-  --bg: #0f1923;
-  --surface: #1b2733;
-  --border: #2e3d4c;
+
+  // Fonds et surfaces
+  --bg: #060a13;
+  --surface: rgb(12 22 38 / 88%);
+  --surface-2: #101d31;
+  // Barre de gauche : presque noir, sans teinte bleue.
+  --surface-laterale: rgb(8 9 12 / 96%);
+  --surface-ligne: #12141a;
+  --border: #22395a;
+  --grille: rgb(var(--accent-rgb) / 5%);
+
+  // Accent rouge Valorant : éléments actifs et blocs importants.
+  // --accent-rgb sert aux transparences : rgb(var(--accent-rgb) / 30%).
+  --accent-rgb: 255 70 85;
   --accent: #ff4655;
-  --text: #ece8e1;
-  --text-muted: #9aa5b1;
+  --accent-doux: rgb(var(--accent-rgb) / 12%);
+  --on-accent: #0f1923; // texte sombre sur rouge plein : contraste ≥ 4.5:1
+
+  // Textes (contraste ≥ 7:1 sur --bg pour --text-muted)
+  --text: #f3f6fa;
+  --text-muted: #b3c2d6;
+  --danger: #ff8a94;
+  --succes: #4ade80;
+
+  // Couleurs des agents, tirées de leur tête : dégradé du menu de gauche
+  --sova-1: #2f7bff;
+  --sova-2: #f4c95d;
+  --cypher-1: #c8a978; // chapeau beige
+  --cypher-2: #3fe0ff; // yeux cyan
+  --sage-1: #2fe0c0;
+  --sage-2: #eef8f5;
+
+  // Polices
+  --police-titre: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --police-texte: 'Aldrich', system-ui, 'Segoe UI', sans-serif;
+
+  // Lueurs
+  --lueur: 0 0 0 1px rgb(var(--accent-rgb) / 55%), 0 0 18px rgb(var(--accent-rgb) / 30%);
+  --lueur-forte: 0 0 0 2px var(--accent), 0 0 26px rgb(var(--accent-rgb) / 45%);
+  --halo-titre: 0 0 14px rgb(255 140 150 / 40%);
+
+  --voile: rgb(3 4 8 / 80%); // fond derrière une modale
+  --rayon: 6px;
+  --cible: 48px; // zone tactile minimale (≥ 44 px)
 }
 
 html,
 body {
   margin: 0;
   min-height: 100%;
-  background: var(--bg);
+}
+
+html {
+  font-size: 106.25%; // 17 px : lisible sur tablette
+}
+
+body {
+  background-color: var(--bg);
+  // Grille fine et discrète, avec une lueur bleue en haut.
+  background-image:
+    radial-gradient(ellipse 80% 50% at 60% -10%, rgb(var(--accent-rgb) / 10%), transparent 70%),
+    linear-gradient(var(--grille) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    40px 40px,
+    40px 40px;
+  background-attachment: fixed;
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--police-texte);
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: var(--halo-titre);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .page {
@@ -36,7 +103,7 @@ body {
 
   h1 {
     margin: 0;
-    font-size: 1.75rem;
+    font-size: 2rem;
   }
 }
 
@@ -45,11 +112,183 @@ body {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
+  width: var(--cible);
+  height: var(--cible);
+  border: 1px solid var(--border);
+  border-radius: var(--rayon);
   background: var(--surface);
   color: var(--text);
   font-size: 1.5rem;
   text-decoration: none;
+}
+
+// ——— Détails décoratifs réutilisables ———
+
+// Coins en équerre rouges aux quatre angles d'un bloc (l'élément doit être positionné).
+.coins {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset: 5px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) top left / 12px 1px,
+      linear-gradient(var(--accent), var(--accent)) top left / 1px 12px,
+      linear-gradient(var(--accent), var(--accent)) top right / 12px 1px,
+      linear-gradient(var(--accent), var(--accent)) top right / 1px 12px,
+      linear-gradient(var(--accent), var(--accent)) bottom left / 12px 1px,
+      linear-gradient(var(--accent), var(--accent)) bottom left / 1px 12px,
+      linear-gradient(var(--accent), var(--accent)) bottom right / 12px 1px,
+      linear-gradient(var(--accent), var(--accent)) bottom right / 1px 12px;
+    background-repeat: no-repeat;
+    content: '';
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+// Petit libellé technique au-dessus d'un titre, précédé d'un carré lumineux.
+.surtitre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+
+  &::before {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    content: '';
+  }
+}
+
+// Titre prolongé par un filet rouge qui s'estompe, terminé par un petit carré.
+.titre-filet {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &::after {
+    flex: 1;
+    height: 5px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) right center / 5px 5px no-repeat,
+      linear-gradient(90deg, rgb(var(--accent-rgb) / 50%), rgb(var(--accent-rgb) / 5%)) left
+        center / calc(100% - 12px) 1px no-repeat;
+    content: '';
+  }
+}
+
+// ——— Modales (fiche, formulaire, connexion) ———
+// Pas de .coins sur le <dialog> lui-même : sa position fixe serait écrasée.
+dialog.modale {
+  box-sizing: border-box;
+  width: min(900px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid rgb(var(--accent-rgb) / 35%);
+  border-radius: var(--rayon);
+  background: var(--surface-2);
+  box-shadow: var(--lueur);
+  color: var(--text);
+
+  &::backdrop {
+    background: var(--voile);
+  }
+
+  &.petite {
+    width: min(480px, calc(100vw - 2rem));
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.9rem;
+    line-height: 1.05;
+  }
+
+  h3 {
+    margin: 1.5rem 0 0.6rem;
+    font-size: 1.35rem;
+  }
+
+  .fermer,
+  .principal,
+  .secondaire,
+  .danger {
+    min-height: var(--cible);
+    border-radius: var(--rayon);
+    font: inherit;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .fermer,
+  .secondaire {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+
+    &:active,
+    &:focus-visible {
+      border-color: var(--accent);
+      box-shadow: var(--lueur);
+    }
+  }
+
+  .fermer {
+    flex: none;
+    width: var(--cible);
+    font-size: 1.25rem;
+  }
+
+  .principal,
+  .secondaire,
+  .danger {
+    padding: 0 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .principal {
+    border: 0;
+    background: var(--accent);
+    box-shadow: var(--lueur);
+    color: var(--on-accent);
+  }
+
+  .danger {
+    border: 1px solid var(--danger);
+    background: transparent;
+    color: var(--danger);
+  }
+}
+
+// Pastilles d'utilitaires (cartes de line-up et fiche ouverte).
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastille {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgb(var(--accent-rgb) / 35%);
+  border-radius: var(--rayon);
+  background: var(--accent-doux);
+  font-size: 0.9rem;
 }

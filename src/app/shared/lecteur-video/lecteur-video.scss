@@ -2,8 +2,8 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
-  background: #000;
+  border-radius: var(--rayon);
+  background: var(--bg);
 }
 
 iframe {
@@ -21,6 +21,6 @@ iframe {
   aspect-ratio: 16 / 9;
   margin: 0;
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: var(--rayon);
   color: var(--text-muted);
 }

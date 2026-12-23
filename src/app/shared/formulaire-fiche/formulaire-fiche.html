@@ -1,62 +1,63 @@
-<dialog #dialog aria-labelledby="titre-formulaire" (close)="fermer.emit()">
+<dialog #dialog class="modale" aria-labelledby="titre-formulaire" (close)="fermer.emit()">
   @if (edition()) {
-    <form class="contenu" [formGroup]="form" (ngSubmit)="enregistrer()">
+    <form class="contenu coins" [formGroup]="form" (ngSubmit)="enregistrer()">
       <header>
-        <h2 id="titre-formulaire">
-          {{ modification() ? 'Modifier la line-up' : 'Nouvelle line-up' }} · {{ infoMap().nom }}
-        </h2>
+        <div class="titres">
+          <p class="surtitre" aria-hidden="true">Fiche // {{ infoMap().nom }}</p>
+          <h2 id="titre-formulaire" class="titre-filet">
+            {{ modification() ? 'Modifier la line-up' : 'Nouvelle line-up' }} · {{ infoMap().nom }}
+          </h2>
+        </div>
         <button type="button" class="fermer" aria-label="Fermer" (click)="annuler()">✕</button>
       </header>
 
-      <div class="ligne">
-        <label class="champ">
-          <span>Agent</span>
-          <select formControlName="agent" (change)="changerAgent($any($event.target).value)">
-            @for (a of agents; track a.id) {
-              <option [value]="a.id">{{ a.nom }}</option>
-            }
-          </select>
-        </label>
-        <label class="champ">
-          <span>Site</span>
-          <select formControlName="site">
-            <option value="">Aucun</option>
-            @for (s of infoMap().sites; track s) {
-              <option [value]="s">{{ s }}</option>
-            }
-          </select>
-        </label>
+      <div class="groupe">
+        <span class="libelle">Agent</span>
+        <app-choix-segmente
+          libelle="Agent"
+          [options]="optionsAgent"
+          [valeur]="agent()"
+          (choix)="changerAgent($event)"
+        />
       </div>
 
-      <app-choix-segmente
-        libelle="Side"
-        [options]="optionsSide"
-        [valeur]="form.controls.side.value"
-        (choix)="choisirSide($event)"
-      />
+      <div class="ligne">
+        <div class="groupe">
+          <span class="libelle">Side</span>
+          <app-choix-segmente
+            libelle="Side"
+            [options]="optionsSide"
+            [valeur]="form.controls.side.value"
+            (choix)="choisirSide($event)"
+          />
+        </div>
+        <div class="groupe">
+          <span class="libelle">Site</span>
+          <app-choix-segmente
+            libelle="Site"
+            [options]="optionsSite()"
+            [valeur]="form.controls.site.value"
+            (choix)="choisirSite($event)"
+          />
+        </div>
+      </div>
 
       <label class="champ">
-        <span>Titre</span>
+        <span class="libelle">Titre</span>
         <input formControlName="titre" maxlength="120" placeholder="Recon B main depuis le spawn" />
         @if (form.controls.titre.invalid && (form.controls.titre.touched || tentative())) {
           <small class="invalide">Le titre est obligatoire (120 caractères au plus).</small>
         }
       </label>
 
-      <fieldset class="utilitaires">
-        <legend>Utilitaires</legend>
-        <div class="types" role="group" aria-label="Type d'utilitaire">
-          @for (t of typesAgent(); track t) {
-            <button
-              type="button"
-              [class.actif]="typeChoisi() === t"
-              [attr.aria-pressed]="typeChoisi() === t"
-              (click)="choisirType(t)"
-            >
-              {{ libelles[t] }}
-            </button>
-          }
-        </div>
+      <fieldset class="bloc">
+        <legend class="libelle">Emplacements des utilitaires</legend>
+        <app-choix-segmente
+          libelle="Type d'utilitaire"
+          [options]="optionsType()"
+          [valeur]="typeChoisi() ?? ''"
+          (choix)="choisirType($event)"
+        />
 
         @if (infoMap().minimap; as image) {
           <p class="consigne" aria-live="polite">{{ consigne() }}</p>
@@ -109,7 +110,7 @@
       </fieldset>
 
       <label class="champ">
-        <span>Lien YouTube (avec le timestamp si besoin)</span>
+        <span class="libelle">Lien YouTube (avec le timestamp si besoin)</span>
         <input
           formControlName="videoUrl"
           type="url"
@@ -124,8 +125,44 @@
         <app-lecteur-video [lien]="lien" />
       }
 
+      <fieldset class="bloc">
+        <legend class="libelle">Images · {{ images().length }} / {{ maxImages }}</legend>
+        @if (images().length) {
+          <ul class="vignettes">
+            @for (image of images(); track image.apercu) {
+              <li>
+                <img [src]="image.apercu" [alt]="'Image ' + ($index + 1)" />
+                <button
+                  type="button"
+                  class="retirer"
+                  [attr.aria-label]="'Retirer l’image ' + ($index + 1)"
+                  (click)="retirerImage($index)"
+                >
+                  Retirer
+                </button>
+              </li>
+            }
+          </ul>
+        }
+        <label class="ajout-images" [class.desactive]="images().length >= maxImages">
+          + Ajouter des images
+          <input
+            #champImages
+            class="visuellement-cache"
+            type="file"
+            accept="image/*"
+            multiple
+            [disabled]="images().length >= maxImages"
+            (change)="ajouterImages(champImages)"
+          />
+        </label>
+        <small class="aide"
+          >Captures de la position et de la visée. Compressées avant l'envoi.</small
+        >
+      </fieldset>
+
       <label class="champ">
-        <span>Notes</span>
+        <span class="libelle">Notes (facultatif)</span>
         <textarea
           formControlName="notes"
           rows="3"

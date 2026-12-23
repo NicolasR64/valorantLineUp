@@ -2,6 +2,7 @@ import { Injectable, Provider, computed, signal } from '@angular/core';
 import { User } from '@supabase/supabase-js';
 import { AuthService } from '../core/auth.service';
 import { FichesService } from '../core/fiches.service';
+import { ImagesService } from '../core/images.service';
 import { Agent, Fiche, FiltreFiches, MapId, NouvelleFiche } from '../core/models';
 import { SUPABASE } from '../core/supabase';
 import { FICHES_EXEMPLE } from './fiches-exemple';
@@ -87,11 +88,40 @@ export class AuthFactice implements Pick<
   }
 }
 
+/** Doublure d'ImagesService : pas de compression ni de réseau, envois et suppressions notés. */
+@Injectable()
+export class ImagesEnMemoire implements Pick<
+  ImagesService,
+  'compresser' | 'envoyer' | 'supprimer'
+> {
+  envoyees: string[] = [];
+  supprimees: string[] = [];
+  /** Si vrai, le prochain envoi échoue. */
+  echecEnvoi = false;
+  private compteur = 0;
+
+  async compresser(fichier: File): Promise<Blob> {
+    return fichier;
+  }
+
+  async envoyer(_image: Blob): Promise<string> {
+    if (this.echecEnvoi) throw new Error('Réseau indisponible');
+    const chemin = `u1/image-${++this.compteur}.webp`;
+    this.envoyees.push(chemin);
+    return chemin;
+  }
+
+  async supprimer(chemins: readonly string[]): Promise<void> {
+    this.supprimees.push(...chemins);
+  }
+}
+
 /** Fournit les doublures ; options.connecte simule un utilisateur connecté. */
 export function fournirFakes(options: { connecte?: boolean } = {}): Provider[] {
   return [
     { provide: SUPABASE, useValue: null },
     { provide: FichesService, useClass: FichesEnMemoire },
+    { provide: ImagesService, useClass: ImagesEnMemoire },
     {
       provide: AuthService,
       useFactory: () => {

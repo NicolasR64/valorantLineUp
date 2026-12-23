@@ -1,5 +1,15 @@
 import { fermerDialog, ouvrirDialog } from '../dialog';
-import { Component, ElementRef, computed, effect, input, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { urlImage } from '../../core/images.service';
 import { Fiche } from '../../core/models';
 import { LIBELLES_UTILITAIRES, infoAgent, infoMap, nomSide } from '../../core/referentiel';
 import { LecteurVideo } from '../lecteur-video/lecteur-video';
@@ -21,6 +31,9 @@ export class ModaleFiche {
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   protected readonly libelles = LIBELLES_UTILITAIRES;
+  protected readonly urlImage = urlImage;
+  /** Image affichée en grand (URL), sinon null. */
+  protected readonly agrandie = signal<string | null>(null);
 
   protected readonly meta = computed(() => {
     const f = this.fiche();
@@ -31,6 +44,10 @@ export class ModaleFiche {
   });
 
   constructor() {
+    effect(() => {
+      this.fiche();
+      this.agrandie.set(null);
+    });
     effect(() => {
       const d = this.dialog().nativeElement;
       if (this.fiche() && !d.open) {

@@ -1,4 +1,5 @@
-<div class="minimap" [class.edition]="edition()">
+<div class="minimap coins" [class.edition]="edition()">
+  <span class="etiquette" aria-hidden="true">Minimap // {{ nomMap() }}</span>
   <img #img [src]="image()" [alt]="'Minimap de ' + nomMap()" (load)="surChargement(img)" />
   <svg
     #svg

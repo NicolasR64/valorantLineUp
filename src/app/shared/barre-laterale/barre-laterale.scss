@@ -9,38 +9,141 @@
   gap: 1.5rem;
   box-sizing: border-box;
   height: 100%;
-  padding: 1.25rem 1rem;
+  padding: 1.25rem 0.75rem;
 }
 
 .marque {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible);
+  padding: 0 0.25rem;
   color: var(--text);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: var(--police-titre);
+  font-size: 1.6rem;
+  line-height: 1.05;
   text-decoration: none;
+  text-shadow: var(--halo-titre);
+  text-transform: uppercase;
 }
 
-.champ {
+.tete {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.6rem;
+}
+
+// Bandes aux couleurs des agents, comme les barres de couleur de l'inspiration.
+.palette {
+  display: flex;
+  gap: 3px;
+  padding: 0 0.25rem;
 
   span {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    flex: 1;
+    height: 4px;
+    background: linear-gradient(90deg, var(--c1), var(--c2));
   }
 }
 
-select {
-  min-height: 48px;
-  padding: 0 0.75rem;
-  border: 2px solid var(--accent);
-  border-radius: 10px;
-  background: var(--bg);
+.micro {
+  padding: 0 0.25rem;
+  color: rgb(179 194 214 / 45%);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.agents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// Une ligne par agent : sa tête, puis son nom collé à droite.
+.agent {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 60px;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--rayon);
+  background: var(--surface-ligne);
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  // Dégradé aux couleurs de l'agent qui monte du bas (survol, ou agent actif).
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--c1) 55%, transparent),
+      color-mix(in srgb, var(--c2) 18%, transparent) 70%,
+      transparent
+    );
+    content: '';
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s ease-out;
+  }
+
+  // Filet de couleur en bas, comme les barres de couleur de l'inspiration.
+  &::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--c1), var(--c2));
+    content: '';
+    opacity: 0.5;
+  }
+
+  &.actif {
+    border-color: var(--accent);
+    box-shadow: var(--lueur);
+
+    &::before {
+      transform: scaleY(1);
+    }
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  img,
+  .nom {
+    position: relative; // au-dessus du dégradé
+  }
+
+  img {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--c1);
+    border-radius: 4px;
+    background: var(--bg);
+    object-fit: cover;
+  }
+}
+
+@media (hover: hover) {
+  .agent:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+.nom {
+  font-family: var(--police-titre);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow: var(--halo-titre);
+  text-transform: uppercase;
 }
 
 .compte {
@@ -50,41 +153,62 @@ select {
   margin-top: auto;
 
   button {
-    min-height: 44px;
+    min-height: var(--cible);
     padding: 0 1rem;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--rayon);
     background: transparent;
     color: var(--text);
     font: inherit;
+    letter-spacing: 0.04em;
     cursor: pointer;
   }
 }
 
 .connecte {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 
   &::before {
     content: '● ';
-    color: #4ade80;
+    color: var(--succes);
   }
 }
 
-// Écran étroit (tablette en portrait étroit, téléphone) : la barre passe en haut.
+// Écran étroit (téléphone) : la barre passe en haut, les agents en ligne, têtes seules.
 @media (max-width: 699px) {
   .barre {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
   }
 
-  .champ {
+  .marque {
+    font-size: 1.2rem;
+  }
+
+  .palette,
+  .micro {
+    display: none;
+  }
+
+  .agents {
     flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
+  }
+
+  .agent {
+    min-height: 56px;
+  }
+
+  // Nom masqué visuellement mais lu par les lecteurs d'écran.
+  .agent .nom {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .compte {

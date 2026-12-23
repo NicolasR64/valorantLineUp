@@ -1,11 +1,16 @@
 <main class="page">
-  <h1>Maps</h1>
+  <p class="surtitre" aria-hidden="true">Sélection de la map · {{ maps.length }} disponibles</p>
+  <h1 class="titre-filet">Maps</h1>
   <ul class="maps">
     @for (map of maps; track map.id) {
       @let nombre = comptes.value()?.[map.id] ?? 0;
       <li>
-        <a class="map" [routerLink]="['/map', map.id]">
+        <a class="map coins" [routerLink]="['/map', map.id]">
           <img [src]="map.illustration ?? illustrationParDefaut" alt="" loading="lazy" />
+          <span class="index" aria-hidden="true">{{
+            ($index + 1).toString().padStart(2, '0')
+          }}</span>
+          <span class="sites" aria-hidden="true">Sites {{ map.sites.join(' · ') }}</span>
           <span class="legende">
             <span class="nom">{{ map.nom }}</span>
             <span class="compte">

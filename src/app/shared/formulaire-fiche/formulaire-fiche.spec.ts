@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FichesService } from '../../core/fiches.service';
 import { Fiche } from '../../core/models';
-import { FichesEnMemoire, fournirFakes } from '../../testing/fakes';
+import { ImagesService } from '../../core/images.service';
+import { FichesEnMemoire, ImagesEnMemoire, fournirFakes } from '../../testing/fakes';
 import { EditionFiche, FormulaireFiche } from './formulaire-fiche';
 
 let fixture: ComponentFixture<FormulaireFiche>;
 let el: HTMLElement;
 let fiches: FichesEnMemoire;
+let images: ImagesEnMemoire;
 let enregistrees: Fiche[];
 
 async function ouvrir(edition: EditionFiche) {
@@ -15,6 +17,7 @@ async function ouvrir(edition: EditionFiche) {
     providers: fournirFakes({ connecte: true }),
   });
   fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
+  images = TestBed.inject(ImagesService) as unknown as ImagesEnMemoire;
   fixture = TestBed.createComponent(FormulaireFiche);
   enregistrees = [];
   fixture.componentInstance.enregistree.subscribe((f) => enregistrees.push(f));
@@ -43,6 +46,30 @@ function taper(x: number, y: number) {
   fixture.detectChanges();
 }
 
+/** Choix de fichiers dans le champ « Ajouter des images ». */
+function choisirImages(...noms: string[]) {
+  const champ = el.querySelector<HTMLInputElement>('input[type="file"]')!;
+  const fichiers = noms.map((n) => new File(['x'], n, { type: 'image/jpeg' }));
+  Object.defineProperty(champ, 'files', { value: fichiers, configurable: true });
+  champ.dispatchEvent(new Event('change'));
+  fixture.detectChanges();
+}
+
+/** Remplit le minimum pour pouvoir enregistrer : un titre et une caméra Cypher. */
+function remplirCypher() {
+  saisir('input[formcontrolname="titre"]', 'Cam A');
+  bouton('Caméra').click();
+  fixture.detectChanges();
+  taper(0.5, 0.5);
+}
+
+let apercus = 0;
+beforeEach(() => {
+  apercus = 0;
+  URL.createObjectURL = () => `blob:apercu-${++apercus}`;
+  URL.revokeObjectURL = () => undefined;
+});
+
 async function enregistrer() {
   el.querySelector('form')!.dispatchEvent(new Event('submit'));
   await fixture.whenStable();
@@ -56,9 +83,8 @@ describe('FormulaireFiche', () => {
     await ouvrir(NOUVELLE);
     expect(el.querySelector('dialog')!.open).toBe(true);
     expect(el.querySelector('h2')?.textContent).toContain('Nouvelle line-up · Bind');
-    expect(el.querySelector<HTMLSelectElement>('select[formcontrolname="agent"]')!.value).toBe(
-      'sova',
-    );
+    expect(el.querySelector('[aria-label="Agent"] .actif')?.textContent?.trim()).toBe('Sova');
+    expect(el.querySelector('[aria-label="Site"] .actif')?.textContent?.trim()).toBe('Aucun');
     expect(el.querySelector('[aria-label="Side"] .actif')?.textContent?.trim()).toBe('Défense');
   });
 
@@ -113,9 +139,7 @@ describe('FormulaireFiche', () => {
     await ouvrir(NOUVELLE);
     taper(0.1, 0.1);
     taper(0.2, 0.2);
-    const select = el.querySelector<HTMLSelectElement>('select[formcontrolname="agent"]')!;
-    select.value = 'sage';
-    select.dispatchEvent(new Event('change'));
+    bouton('Sage').click();
     fixture.detectChanges();
     expect(el.querySelectorAll('.poses li').length).toBe(0);
     expect(bouton('Mur')).toBeDefined();
@@ -141,5 +165,78 @@ describe('FormulaireFiche', () => {
       titre: 'Mur B main',
       site: 'B',
     });
+  });
+
+  it('chooses the site with tabs', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    remplirCypher();
+    bouton('B').click();
+    fixture.detectChanges();
+    await enregistrer();
+    expect(fiches.fiches.find((f) => f.id === enregistrees[0].id)?.site).toBe('B');
+  });
+
+  it('keeps chosen images local until save, then uploads them', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    choisirImages('a.jpg', 'b.jpg', 'c.jpg');
+    expect(el.querySelectorAll('.vignettes li').length).toBe(3);
+    expect(el.querySelector('.vignettes img')?.getAttribute('src')).toBe('blob:apercu-1');
+    el.querySelector<HTMLButtonElement>('.vignettes .retirer')!.click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.vignettes li').length).toBe(2);
+    expect(images.envoyees).toEqual([]);
+
+    remplirCypher();
+    await enregistrer();
+    expect(images.envoyees).toEqual(['u1/image-1.webp', 'u1/image-2.webp']);
+    expect(fiches.fiches.find((f) => f.id === enregistrees[0].id)?.images).toEqual(images.envoyees);
+  });
+
+  it('uploads nothing when cancelled', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    choisirImages('a.jpg');
+    bouton('Annuler').click();
+    expect(images.envoyees).toEqual([]);
+  });
+
+  it('limits images to 10', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    choisirImages(...Array.from({ length: 12 }, (_, i) => `${i}.jpg`));
+    expect(el.querySelectorAll('.vignettes li').length).toBe(10);
+    expect(el.textContent).toContain('10 images au maximum.');
+    expect(el.querySelector<HTMLInputElement>('input[type="file"]')!.disabled).toBe(true);
+  });
+
+  it('deletes images removed from an existing fiche after saving', async () => {
+    await ouvrir({
+      id: 'corrode-sage-mur-b',
+      fiche: {
+        agent: 'sage',
+        map: 'corrode',
+        side: 'defense',
+        titre: 'Mur B',
+        utilitaires: [{ type: 'mur', depart: { x: 0.3, y: 0.7 }, arrivee: { x: 0.4, y: 0.7 } }],
+        images: ['u1/ancienne-a.webp', 'u1/ancienne-b.webp'],
+      },
+    });
+    expect(el.querySelectorAll('.vignettes li').length).toBe(2);
+    el.querySelector<HTMLButtonElement>('.vignettes .retirer')!.click();
+    fixture.detectChanges();
+    expect(images.supprimees).toEqual([]);
+    await enregistrer();
+    expect(images.supprimees).toEqual(['u1/ancienne-a.webp']);
+    expect(fiches.fiches.find((f) => f.id === 'corrode-sage-mur-b')?.images).toEqual([
+      'u1/ancienne-b.webp',
+    ]);
+  });
+
+  it('does not save the fiche when an image upload fails', async () => {
+    await ouvrir({ fiche: { map: 'bind', agent: 'cypher', side: 'defense' } });
+    choisirImages('a.jpg');
+    remplirCypher();
+    images.echecEnvoi = true;
+    await enregistrer();
+    expect(enregistrees.length).toBe(0);
+    expect(el.querySelector('.erreur')?.textContent).toContain('Envoi des images impossible');
   });
 });

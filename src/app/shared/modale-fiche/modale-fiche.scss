@@ -1,19 +1,6 @@
-dialog {
-  width: min(900px, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem);
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-
-  &::backdrop {
-    background: rgb(0 0 0 / 70%);
-  }
-}
-
+// L'habillage de la modale et des boutons vient de dialog.modale (styles.scss).
 .contenu {
-  padding: 1.25rem;
+  padding: 1.5rem;
 }
 
 header {
@@ -21,45 +8,72 @@ header {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-h2 {
+.titres {
+  flex: 1;
+  min-width: 0;
+}
+
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
   margin: 0;
-  font-size: 1.4rem;
+  padding: 0;
+  list-style: none;
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--rayon);
+    background: var(--bg);
+    cursor: zoom-in;
+
+    &:active,
+    &:focus-visible {
+      border-color: var(--accent);
+      box-shadow: var(--lueur);
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
 }
 
-.meta {
-  margin: 0.25rem 0 0;
-  color: var(--text-muted);
-}
-
-.fermer {
-  flex: none;
-  width: 48px;
-  height: 48px;
+// Image en grand, par-dessus le contenu de la modale ; un toucher la referme.
+.agrandie {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
   border: 0;
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 1.25rem;
-  cursor: pointer;
-}
+  background: var(--voile);
+  cursor: zoom-out;
 
-h3 {
-  margin: 1.25rem 0 0.5rem;
-  font-size: 1.05rem;
-}
-
-.utilitaires {
-  margin: 0;
-  padding-left: 1.25rem;
-  line-height: 1.8;
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid rgb(var(--accent-rgb) / 35%);
+    border-radius: var(--rayon);
+    box-shadow: var(--lueur);
+  }
 }
 
 .notes {
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-line;
 }
 
@@ -68,25 +82,4 @@ h3 {
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 1.5rem;
-
-  button {
-    min-height: 48px;
-    padding: 0 1.25rem;
-    border-radius: 10px;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-}
-
-.action {
-  border: 0;
-  background: var(--accent);
-  color: #fff;
-}
-
-.danger {
-  border: 1px solid #ff8a94;
-  background: transparent;
-  color: #ff8a94;
 }

@@ -152,3 +152,36 @@ create policy "Suppression par le propriétaire"
   on public.fiches for delete
   to authenticated
   using (owner = (select auth.uid()));
+
+-- ---------------------------------------------------------------------------
+-- Images des fiches (Supabase Storage)
+-- Bucket public « lineups » : chacun peut voir les images par leur URL publique,
+-- seul le propriétaire écrit et supprime, dans son dossier <uid>/.
+-- Les images sont compressées par l'app (WebP ou JPEG, 1600 px max) avant l'envoi.
+-- La colonne fiches.images contient les chemins dans le bucket (ex. « <uid>/<uuid>.webp »).
+-- ---------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('lineups', 'lineups', true, 1048576, array['image/webp', 'image/jpeg'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- La suppression par l'API demande aussi le droit de lecture sur l'objet.
+drop policy if exists "Images : lecture par le propriétaire" on storage.objects;
+create policy "Images : lecture par le propriétaire"
+  on storage.objects for select
+  to authenticated
+  using (bucket_id = 'lineups' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "Images : ajout par le propriétaire" on storage.objects;
+create policy "Images : ajout par le propriétaire"
+  on storage.objects for insert
+  to authenticated
+  with check (bucket_id = 'lineups' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "Images : suppression par le propriétaire" on storage.objects;
+create policy "Images : suppression par le propriétaire"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'lineups' and (storage.foldername(name))[1] = (select auth.uid())::text);

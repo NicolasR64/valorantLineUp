@@ -1,6 +1,5 @@
 .agent {
   color: var(--text-muted);
-  font-weight: 400;
 }
 
 .filtres {
@@ -13,7 +12,7 @@
 
 h2 {
   margin: 1.75rem 0 0.75rem;
-  font-size: 1.2rem;
+  font-size: 1.8rem;
 }
 
 .grille {
@@ -51,14 +50,15 @@ h2 {
   margin-left: auto;
   padding: 0 1.25rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--rayon);
   background: var(--accent);
-  color: #fff;
+  box-shadow: var(--lueur);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .erreur {
-  color: #ff8a94;
+  color: var(--danger);
 }

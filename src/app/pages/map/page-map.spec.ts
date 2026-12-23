@@ -1,6 +1,7 @@
 import { FichesService } from '../../core/fiches.service';
 import { Fiche } from '../../core/models';
-import { FichesEnMemoire, fournirFakes } from '../../testing/fakes';
+import { FichesEnMemoire, ImagesEnMemoire, fournirFakes } from '../../testing/fakes';
+import { ImagesService } from '../../core/images.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Preferences } from '../../core/preferences';
@@ -111,6 +112,8 @@ describe('PageMap', () => {
   it('deletes after confirmation', async () => {
     const fixture = await afficher('corrode', undefined, true);
     const fiches = TestBed.inject(FichesService) as unknown as FichesEnMemoire;
+    const images = TestBed.inject(ImagesService) as unknown as ImagesEnMemoire;
+    fiches.fiches[1].images = ['u1/plant.webp'];
     const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await (
       fixture.componentInstance as unknown as { supprimer(f: Fiche): Promise<void> }
@@ -119,6 +122,7 @@ describe('PageMap', () => {
     expect(confirmer).toHaveBeenCalled();
     expect(fiches.fiches.some((f) => f.id === 'corrode-sova-shock-b-plant')).toBe(false);
     expect(rendu.querySelectorAll('app-carte-fiche').length).toBe(1);
+    expect(images.supprimees).toEqual(['u1/plant.webp']);
     confirmer.mockRestore();
   });
 });

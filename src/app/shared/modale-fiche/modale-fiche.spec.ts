@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { urlImage } from '../../core/images.service';
 import { FICHES_EXEMPLE } from '../../testing/fiches-exemple';
 import { ModaleFiche } from './modale-fiche';
 
@@ -39,5 +40,35 @@ describe('ModaleFiche', () => {
     // Selon l'environnement, close() déclenche l'événement « close » de façon synchrone ou non.
     el.querySelector('dialog')!.dispatchEvent(new Event('close'));
     expect(fermee).toBe(true);
+  });
+
+  it('shows the images and enlarges one on touch', () => {
+    const fixture = creer();
+    fixture.componentRef.setInput('fiche', {
+      ...FICHES_EXEMPLE[0],
+      images: ['u1/a.webp', 'u1/b.webp'],
+    });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const vignettes = el.querySelectorAll<HTMLButtonElement>('.galerie button');
+    expect(vignettes.length).toBe(2);
+    expect(vignettes[1].querySelector('img')?.getAttribute('src')).toBe(urlImage('u1/b.webp'));
+    vignettes[1].click();
+    fixture.detectChanges();
+    expect(el.querySelector('.agrandie img')?.getAttribute('src')).toBe(urlImage('u1/b.webp'));
+    el.querySelector<HTMLButtonElement>('.agrandie')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.agrandie')).toBeNull();
+  });
+
+  it('lists the utilities as pills', () => {
+    const fixture = creer();
+    fixture.componentRef.setInput('fiche', FICHES_EXEMPLE[0]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.pastilles .pastille').length).toBe(
+      FICHES_EXEMPLE[0].utilitaires.length,
+    );
+    expect(el.querySelector('.galerie')).toBeNull();
   });
 });

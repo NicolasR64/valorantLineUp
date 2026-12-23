@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { Preferences } from '../../core/preferences';
-import { AGENTS, estAgent } from '../../core/referentiel';
+import { PRESENTATION_AGENTS, imageParDefaut } from '../../core/presentation-agents';
+import { AGENTS } from '../../core/referentiel';
 import { ModaleConnexion } from '../modale-connexion/modale-connexion';
 
 /** Menu de gauche, présent sur toutes les pages : choix de l'agent et connexion. */
@@ -11,16 +12,33 @@ import { ModaleConnexion } from '../modale-connexion/modale-connexion';
   imports: [RouterLink, ModaleConnexion],
   template: `
     <nav class="barre">
-      <a class="marque" routerLink="/">Line-ups Valorant</a>
-      <label class="champ">
-        <span>Agent</span>
-        <select [value]="preferences.agent()" (change)="choisir($event)">
+      <div class="tete">
+        <a class="marque" routerLink="/">Line-ups Valorant</a>
+        <span class="palette" aria-hidden="true">
           @for (agent of agents; track agent.id) {
-            <option [value]="agent.id">{{ agent.nom }}</option>
+            <span [style.--c1]="agent.couleurs[0]" [style.--c2]="agent.couleurs[1]"></span>
           }
-        </select>
-      </label>
+        </span>
+        <span class="micro" aria-hidden="true">Agent // sélection</span>
+      </div>
+      <div class="agents" role="group" aria-label="Agent">
+        @for (agent of agents; track agent.id) {
+          <button
+            type="button"
+            class="agent"
+            [class.actif]="agent.id === preferences.agent()"
+            [attr.aria-pressed]="agent.id === preferences.agent()"
+            [style.--c1]="agent.couleurs[0]"
+            [style.--c2]="agent.couleurs[1]"
+            (click)="preferences.choisirAgent(agent.id)"
+          >
+            <img [src]="agent.icone" alt="" (error)="imageParDefaut($event)" />
+            <span class="nom">{{ agent.nom }}</span>
+          </button>
+        }
+      </div>
       <div class="compte">
+        <span class="micro" aria-hidden="true">Base tactique · v2</span>
         @if (auth.connecte()) {
           <span class="connecte" [title]="auth.utilisateur()?.email ?? ''">Connecté</span>
           <button type="button" (click)="deconnecter()">Se déconnecter</button>
@@ -36,13 +54,9 @@ import { ModaleConnexion } from '../modale-connexion/modale-connexion';
 export class BarreLaterale {
   protected readonly preferences = inject(Preferences);
   protected readonly auth = inject(AuthService);
-  protected readonly agents = AGENTS;
+  protected readonly agents = AGENTS.map((a) => ({ ...a, ...PRESENTATION_AGENTS[a.id] }));
   protected readonly connexionOuverte = signal(false);
-
-  protected choisir(evenement: Event): void {
-    const valeur = (evenement.target as HTMLSelectElement).value;
-    if (estAgent(valeur)) this.preferences.choisirAgent(valeur);
-  }
+  protected readonly imageParDefaut = imageParDefaut;
 
   protected async deconnecter(): Promise<void> {
     try {

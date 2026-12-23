@@ -5,7 +5,7 @@ import { LIBELLES_UTILITAIRES } from '../../core/referentiel';
 @Component({
   selector: 'app-carte-fiche',
   template: `
-    <button type="button" class="carte" (click)="ouvrir.emit(fiche().id)">
+    <button type="button" class="carte coins" (click)="ouvrir.emit(fiche().id)">
       <span class="titre">{{ fiche().titre }}</span>
       @if (fiche().site; as site) {
         <span class="site">Site {{ site }}</span>

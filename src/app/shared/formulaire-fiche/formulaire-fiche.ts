@@ -1,6 +1,7 @@
 import { fermerDialog, ouvrirDialog } from '../dialog';
 import {
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -19,6 +20,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { FichesService } from '../../core/fiches.service';
+import { ImagesService, MAX_IMAGES, urlImage } from '../../core/images.service';
 import {
   Agent,
   Fiche,
@@ -37,6 +39,7 @@ import {
   SIDES,
   UTILITAIRES_PAR_AGENT,
   estAgent,
+  estSite,
   infoMap,
 } from '../../core/referentiel';
 import { urlIntegrationYoutube } from '../../core/youtube';
@@ -51,6 +54,9 @@ export interface EditionFiche {
 }
 
 const MAX_UTILITAIRES = 12;
+
+/** Image affichée dans le formulaire : déjà stockée (chemin) ou choisie sur l'appareil (fichier). */
+type ImageFormulaire = { chemin: string; apercu: string } | { fichier: File; apercu: string };
 
 const titreValide = (c: AbstractControl<string>): ValidationErrors | null =>
   c.value.trim() ? null : { required: true };
@@ -70,6 +76,7 @@ export class FormulaireFiche {
   readonly enregistree = output<Fiche>();
 
   private readonly fichesService = inject(FichesService);
+  private readonly imagesService = inject(ImagesService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -81,8 +88,12 @@ export class FormulaireFiche {
     notes: ['', [Validators.maxLength(2000)]],
   });
 
-  protected readonly agents = AGENTS;
+  protected readonly maxImages = MAX_IMAGES;
   protected readonly libelles = LIBELLES_UTILITAIRES;
+  protected readonly optionsAgent: OptionChoix[] = AGENTS.map((a) => ({
+    valeur: a.id,
+    libelle: a.nom,
+  }));
   protected readonly optionsSide: OptionChoix[] = SIDES.map((s) => ({
     valeur: s.id,
     libelle: s.nom,
@@ -96,6 +107,9 @@ export class FormulaireFiche {
   protected readonly envoi = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly tentative = signal(false);
+  protected readonly images = signal<ImageFormulaire[]>([]);
+  /** Images déjà stockées que l'utilisateur a retirées : supprimées après l'enregistrement. */
+  private retirees: string[] = [];
 
   private readonly side = toSignal(this.form.controls.side.valueChanges, {
     initialValue: 'attaque' as Side,
@@ -104,7 +118,13 @@ export class FormulaireFiche {
 
   protected readonly modification = computed(() => !!this.edition()?.id);
   protected readonly infoMap = computed(() => infoMap(this.map()));
-  protected readonly typesAgent = computed(() => UTILITAIRES_PAR_AGENT[this.agent()]);
+  protected readonly optionsType = computed<OptionChoix[]>(() =>
+    UTILITAIRES_PAR_AGENT[this.agent()].map((t) => ({ valeur: t, libelle: this.libelles[t] })),
+  );
+  protected readonly optionsSite = computed<OptionChoix[]>(() => [
+    { valeur: '', libelle: 'Aucun' },
+    ...this.infoMap().sites.map((s) => ({ valeur: s, libelle: s })),
+  ]);
   protected readonly apercuVideo = computed(() => {
     const lien = this.lien().trim();
     return lien && urlIntegrationYoutube(lien) ? lien : undefined;
@@ -138,6 +158,7 @@ export class FormulaireFiche {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.libererApercus());
     effect(() => {
       const edition = this.edition();
       const d = this.dialog().nativeElement;
@@ -163,6 +184,9 @@ export class FormulaireFiche {
     });
     this.agent.set(fiche.agent);
     this.map.set(fiche.map);
+    this.libererApercus();
+    this.images.set((fiche.images ?? []).map((chemin) => ({ chemin, apercu: urlImage(chemin) })));
+    this.retirees = [];
     this.utilitaires.set(structuredClone(fiche.utilitaires ?? []));
     this.typeChoisi.set(UTILITAIRES_PAR_AGENT[fiche.agent][0]);
     this.enAttente.set(undefined);
@@ -175,6 +199,8 @@ export class FormulaireFiche {
   protected changerAgent(valeur: string): void {
     if (!estAgent(valeur)) return;
     const agent = valeur;
+    if (agent === this.agent()) return;
+    this.form.controls.agent.setValue(agent);
     this.agent.set(agent);
     this.utilitaires.set([]);
     this.typeChoisi.set(UTILITAIRES_PAR_AGENT[agent][0]);
@@ -185,7 +211,12 @@ export class FormulaireFiche {
     this.form.controls.side.setValue(side as Side);
   }
 
-  protected choisirType(type: TypeUtilitaire): void {
+  protected choisirSite(site: string): void {
+    this.form.controls.site.setValue(estSite(site) ? site : '');
+  }
+
+  protected choisirType(valeur: string): void {
+    const type = valeur as TypeUtilitaire;
     this.typeChoisi.set(type);
     this.enAttente.set(undefined);
   }
@@ -222,6 +253,54 @@ export class FormulaireFiche {
     this.utilitaires.update((u) => u.filter((_, i) => i !== index));
   }
 
+  /** Images choisies sur l'appareil : gardées en local jusqu'à l'enregistrement. */
+  protected ajouterImages(champ: HTMLInputElement): void {
+    const fichiers = [...(champ.files ?? [])].filter((f) => f.type.startsWith('image/'));
+    champ.value = '';
+    const place = MAX_IMAGES - this.images().length;
+    if (fichiers.length > place) this.erreur.set(`${MAX_IMAGES} images au maximum.`);
+    else this.erreur.set(null);
+    const ajout = fichiers
+      .slice(0, Math.max(0, place))
+      .map((fichier) => ({ fichier, apercu: URL.createObjectURL(fichier) }));
+    this.images.update((i) => [...i, ...ajout]);
+  }
+
+  protected retirerImage(index: number): void {
+    const image = this.images()[index];
+    if (!image) return;
+    if ('chemin' in image) this.retirees.push(image.chemin);
+    else URL.revokeObjectURL(image.apercu);
+    this.images.update((i) => i.filter((_, n) => n !== index));
+  }
+
+  private libererApercus(): void {
+    for (const image of this.images()) if ('fichier' in image) URL.revokeObjectURL(image.apercu);
+  }
+
+  /** Compresse et envoie les nouvelles images ; en cas d'échec, retire celles déjà envoyées. */
+  private async envoyerImages(): Promise<{ chemins: string[]; envoyees: string[] }> {
+    const chemins: string[] = [];
+    const envoyees: string[] = [];
+    try {
+      for (const image of this.images()) {
+        if ('chemin' in image) {
+          chemins.push(image.chemin);
+        } else {
+          const chemin = await this.imagesService.envoyer(
+            await this.imagesService.compresser(image.fichier),
+          );
+          envoyees.push(chemin);
+          chemins.push(chemin);
+        }
+      }
+    } catch (e) {
+      void this.imagesService.supprimer(envoyees).catch(() => undefined);
+      throw e;
+    }
+    return { chemins, envoyees };
+  }
+
   protected annuler(): void {
     fermerDialog(this.dialog().nativeElement);
   }
@@ -239,6 +318,19 @@ export class FormulaireFiche {
     )
       return;
 
+    this.envoi.set(true);
+    this.erreur.set(null);
+    let images: { chemins: string[]; envoyees: string[] };
+    try {
+      images = await this.envoyerImages();
+    } catch (e) {
+      this.erreur.set(
+        `Envoi des images impossible : ${e instanceof Error ? e.message : 'erreur inconnue'}`,
+      );
+      this.envoi.set(false);
+      return;
+    }
+
     const v = this.form.getRawValue();
     const fiche: NouvelleFiche = {
       agent: v.agent,
@@ -248,19 +340,21 @@ export class FormulaireFiche {
       titre: v.titre,
       utilitaires: this.utilitaires(),
       ...(v.videoUrl.trim() ? { videoUrl: v.videoUrl } : {}),
-      images: edition.fiche.images ?? [],
+      images: images.chemins,
       ...(v.notes.trim() ? { notes: v.notes } : {}),
     };
 
-    this.envoi.set(true);
-    this.erreur.set(null);
     try {
       const enregistree = edition.id
         ? await this.fichesService.modifier(edition.id, fiche)
         : await this.fichesService.creer(fiche);
+      // Les images retirées ne sont plus référencées : on les supprime, sans bloquer si ça échoue.
+      void this.imagesService.supprimer(this.retirees).catch(() => undefined);
+      this.retirees = [];
       this.enregistree.emit(enregistree);
       this.annuler();
     } catch (e) {
+      void this.imagesService.supprimer(images.envoyees).catch(() => undefined);
       this.erreur.set(
         `Enregistrement impossible : ${e instanceof Error ? e.message : 'erreur inconnue'}`,
       );

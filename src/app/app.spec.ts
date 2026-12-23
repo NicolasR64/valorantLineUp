@@ -13,7 +13,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-barre-laterale select')).not.toBeNull();
+    expect(el.querySelectorAll('app-barre-laterale button.agent').length).toBe(3);
     expect(el.querySelector('router-outlet')).not.toBeNull();
   });
 });

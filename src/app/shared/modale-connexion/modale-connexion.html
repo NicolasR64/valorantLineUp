@@ -1,14 +1,17 @@
-<dialog #dialog class="petite" aria-labelledby="titre-connexion" (close)="fermer.emit()">
-  <div class="contenu">
+<dialog #dialog class="modale petite" aria-labelledby="titre-connexion" (close)="fermer.emit()">
+  <div class="contenu coins">
     <header>
-      <h2 id="titre-connexion">Connexion</h2>
+      <div class="titres">
+        <p class="surtitre" aria-hidden="true">Accès // Propriétaire</p>
+        <h2 id="titre-connexion" class="titre-filet">Connexion</h2>
+      </div>
       <button type="button" class="fermer" aria-label="Fermer" (click)="annuler()">✕</button>
     </header>
 
     @if (etape() === 'email') {
       <form class="contenu-form" (ngSubmit)="envoyer()">
         <label class="champ">
-          <span>E-mail</span>
+          <span class="libelle">E-mail</span>
           <input name="email" type="email" autocomplete="email" required [(ngModel)]="email" />
         </label>
         <footer>
@@ -24,7 +27,7 @@
           (pratique dans l'app installée).
         </p>
         <label class="champ">
-          <span>Code</span>
+          <span class="libelle">Code</span>
           <input name="code" inputmode="numeric" autocomplete="one-time-code" [(ngModel)]="code" />
         </label>
         <footer>

@@ -1,20 +1,43 @@
-<dialog #dialog aria-labelledby="titre-fiche" (close)="fermer.emit()" (click)="clicFond($event)">
+<dialog
+  #dialog
+  class="modale"
+  aria-labelledby="titre-fiche"
+  (close)="fermer.emit()"
+  (click)="clicFond($event)"
+>
   @if (fiche(); as f) {
-    <div class="contenu">
+    <div class="contenu coins">
       <header>
-        <div>
-          <h2 id="titre-fiche">{{ f.titre }}</h2>
-          <p class="meta">{{ meta() }}</p>
+        <div class="titres">
+          <p class="surtitre meta">{{ meta() }}</p>
+          <h2 id="titre-fiche" class="titre-filet">{{ f.titre }}</h2>
         </div>
         <button type="button" class="fermer" aria-label="Fermer" (click)="fermerDialog()">✕</button>
       </header>
 
       <app-lecteur-video [lien]="f.videoUrl" />
 
+      @if (f.images.length) {
+        <h3>Images</h3>
+        <ul class="galerie">
+          @for (chemin of f.images; track chemin) {
+            <li>
+              <button
+                type="button"
+                [attr.aria-label]="'Agrandir l’image ' + ($index + 1)"
+                (click)="agrandie.set(urlImage(chemin))"
+              >
+                <img [src]="urlImage(chemin)" alt="" loading="lazy" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
       <h3>Utilitaires</h3>
-      <ul class="utilitaires">
+      <ul class="pastilles">
         @for (u of f.utilitaires; track $index) {
-          <li>{{ libelles[u.type] }}</li>
+          <li class="pastille">{{ libelles[u.type] }}</li>
         }
       </ul>
 
@@ -26,8 +49,19 @@
       @if (modifiable()) {
         <footer class="actions">
           <button type="button" class="danger" (click)="supprimer.emit(f)">Supprimer</button>
-          <button type="button" class="action" (click)="modifier.emit(f)">Modifier</button>
+          <button type="button" class="principal" (click)="modifier.emit(f)">Modifier</button>
         </footer>
+      }
+
+      @if (agrandie(); as url) {
+        <button
+          type="button"
+          class="agrandie"
+          aria-label="Fermer l’image"
+          (click)="agrandie.set(null)"
+        >
+          <img [src]="url" alt="Image de la line-up en grand" />
+        </button>
       }
     </div>
   }

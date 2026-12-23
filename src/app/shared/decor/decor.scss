@@ -1,0 +1,132 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// Grand V pâle, comme le logo en fond de l'inspiration.
+.v {
+  position: absolute;
+  top: 12%;
+  right: -6%;
+  width: min(62vw, 820px);
+  fill: rgb(255 210 215 / 4.5%);
+  stroke: rgb(var(--accent-rgb) / 14%);
+  stroke-width: 0.25;
+}
+
+.filet {
+  position: absolute;
+  background: rgb(var(--accent-rgb) / 7%);
+
+  &.horizontal {
+    top: 38%;
+    right: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  &.vertical {
+    top: 0;
+    bottom: 0;
+    left: 72%;
+    width: 1px;
+  }
+}
+
+.carre {
+  position: absolute;
+  background: rgb(var(--accent-rgb) / 35%);
+  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 40%);
+
+  &.creux {
+    border: 1px solid rgb(var(--accent-rgb) / 18%);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  &.scintille {
+    animation: scintille 5s ease-in-out infinite;
+  }
+}
+
+@keyframes scintille {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carre.scintille {
+    animation: none;
+  }
+}
+
+// Micro-textes à peine lisibles, pour l'ambiance.
+.micro {
+  position: absolute;
+  margin: 0;
+  color: rgb(179 194 214 / 38%);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+
+  &.haut-droite {
+    top: 14px;
+    right: 20px;
+  }
+
+  &.bas-droite {
+    right: 20px;
+    bottom: 16px;
+    max-width: 200px;
+    text-align: right;
+    text-transform: none;
+    letter-spacing: 0.06em;
+  }
+
+  &.bas-gauche {
+    bottom: 16px;
+    left: 240px;
+  }
+
+  &.verticale {
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+  }
+}
+
+// Tant que le contenu occupe toute la largeur, pas de texte sur les bords droits.
+@media (max-width: 1299px) {
+  .micro.bas-droite,
+  .micro.verticale {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .micro.haut-droite {
+    display: none;
+  }
+}
+
+// Écran étroit : barre de gauche en haut, et on allège le décor.
+@media (max-width: 699px) {
+  .micro.haut-droite,
+  .micro.verticale {
+    display: none;
+  }
+
+  .micro.bas-gauche {
+    left: 16px;
+  }
+}
